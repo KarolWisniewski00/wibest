@@ -1,3 +1,4 @@
+<x-mobile-reload-scroll />
 @vite('resources/css/app.css')
 <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
