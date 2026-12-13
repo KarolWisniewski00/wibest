@@ -37,7 +37,7 @@
                             <x-team-info-card>
                                 <div class="flex flex-wrap items-start justify-between gap-5">
                                     <div class="flex items-start gap-5">
-                                    <div class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-200 to-violet-100 text-blue-700 text-2xl dark:from-blue-500/20 dark:to-violet-500/10 dark:text-blue-300" aria-hidden="true"><i class="fa-solid fa-calendar-week"></i></div>
+                                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-200 to-violet-100 text-blue-700 text-2xl dark:from-blue-500/20 dark:to-violet-500/10 dark:text-blue-300" aria-hidden="true"><i class="fa-solid fa-calendar-week"></i></div>
                                     <div class="min-w-0">
                                         <p class="text-sm text-gray-500 dark:text-gray-400">Ustawienia czasu pracy</p>
                                         <h2 class="mt-1 text-3xl font-semibold tracking-tight">Typ planingu</h2>
@@ -190,7 +190,7 @@
                                     <div class="flex items-start justify-between gap-4">
                                         <div class="flex min-w-0 items-start gap-5">
                                             <div
-                                                class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-200 to-rose-100 text-pink-700 text-2xl dark:from-pink-500/20 dark:to-rose-500/10 dark:text-pink-300" aria-hidden="true">
+                                                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-200 to-rose-100 text-pink-700 text-2xl dark:from-pink-500/20 dark:to-rose-500/10 dark:text-pink-300" aria-hidden="true">
                                                 {{ $icon }}
                                             </div>
 

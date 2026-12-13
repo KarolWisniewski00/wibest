@@ -47,13 +47,22 @@ Route::get('funkcje', function () {
     return view('function');
 })->name('function');
 
-Route::get('o-nas', function () {
-    return view('about');
-})->name('about');
+Route::get('modul-rcp', function () {
+    return view('module-rcp');
+})->name('module.rcp');
 
-Route::get('blog', function () {
-    return view('blog');
-})->name('blog');
+Route::get('modul-e-wnioski', function () {
+    return view('module-e-wnioski');
+})->name('module.e-wnioski');
+
+Route::view('modul-planning', 'module-planning')->name('module.planning');
+Route::view('modul-raporty', 'module-raporty')->name('module.raporty');
+Route::view('modul-obiekty', 'module-obiekty')->name('module.obiekty');
+
+Route::view('cennik', 'pricing')->name('pricing');
+Route::permanentRedirect('o-nas', '/cennik')->name('about');
+
+Route::get('blog', [BlogController::class, 'publicIndex'])->name('blog');
 
 Route::get('blog/{slug}', function ($slug) {
     return view('blog_show', compact('slug'));
@@ -77,6 +86,7 @@ Route::prefix('api')->middleware(['auth:sanctum', 'throttle:api'])->group(functi
             Route::post('/start', [RCPWorkSessionController::class, 'startWork'])->middleware('throttle:work-clock')->name('api.work.start');
             Route::post('/stop', [RCPWorkSessionController::class, 'stopWork'])->middleware('throttle:work-clock')->name('api.work.stop');
             Route::get('/session', [RCPWorkSessionController::class, 'getWorkSession'])->middleware('throttle:work-clock-status')->name('api.work.session');
+            Route::post('/diagnostics', [RCPWorkSessionController::class, 'reportClockIssue'])->middleware('throttle:work-clock-diagnostics')->name('api.work.diagnostics');
         });
         Route::prefix('invoice')->group(function () {
             Route::get('/{month}/{year}/{type}', [InvoiceController::class, 'value'])->name('api.invoice.value');

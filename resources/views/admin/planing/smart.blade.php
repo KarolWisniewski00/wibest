@@ -4,9 +4,9 @@
     <!--SIDE BAR-->
     <x-sidebar-left>
         <x-search-filter />
-        <x-filter-date loader="planing-smart">
+        <x-filter-date-user loader="planing-smart">
             {{ route('api.v1.calendar.work-smart.set.date') }}
-        </x-filter-date>
+        </x-filter-date-user>
         <input type="hidden" id="start_date" value="{{ $startDate }}">
         <input type="hidden" id="end_date" value="{{ $endDate }}">
     </x-sidebar-left>
@@ -18,9 +18,7 @@
             <span>📅</span> Uproszczony
         </x-calendar.header>
         <!--HEADER-->
-        <x-status-cello id="show-filter" class="mb-4 mx-4 md:m-4">
-            {{\Carbon\Carbon::createFromFormat('Y-m-d', $startDate)->format('d.m.Y')}} - {{\Carbon\Carbon::createFromFormat('Y-m-d', $endDate)->format('d.m.Y')}}
-        </x-status-cello>
+        <x-raport.date-navigation :start-date="$startDate" />
         @php
         $showTable = true;
         @endphp
@@ -102,7 +100,7 @@
         <x-container-content-calendar class="rounded-lg">
             <!--PC VIEW-->
             <x-table-calendar-smart
-                :headers="array_merge(['Nazwa'], $dates)"
+                :headers="array_merge(['Pracownik'], $dates)"
                 :items="$users"
                 emptyMessage="Brak użytkowników do wyświetlenia."
                 :checkBox="false">

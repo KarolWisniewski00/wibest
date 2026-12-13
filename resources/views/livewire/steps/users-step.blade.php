@@ -76,24 +76,8 @@
 
                         <li x-cloak x-show="matches(@js($userName)) &&
                                         (hasSearch || showAll || {{ $index }} < limit)">
-                            <input name="user_ids[]" wire:model.live="state.user_ids" type="checkbox" id="user-{{ $user->id }}"
-                                value="{{ $user->id }}" class="hidden peer" />
-
-                            <label for="user-{{ $user->id }}" class="h-full inline-flex items-center justify-between
-                                               w-full p-4 text-gray-500 bg-white border-2
-                                               border-gray-200 rounded-lg cursor-pointer
-                                               transition-all duration-200
-                                               dark:hover:text-gray-300 dark:border-gray-700
-                                               peer-checked:border-green-300
-                                               hover:text-gray-600 peer-checked:text-gray-600
-                                               hover:bg-gray-50 dark:text-gray-400
-                                               dark:bg-gray-800 dark:hover:bg-gray-700
-                                               dark:peer-checked:text-gray-300">
-                                <div class="flex items-center gap-2">
-                                    <x-user-photo :user="$user" />
-                                    <x-user-name :user="$user" />
-                                </div>
-                            </label>
+                            <x-planning.user-choice :user="$user" :id="'user-'.$user->id"
+                                name="user_ids[]" wire:model.live="state.user_ids" />
                         </li>
                     @endforeach
                 </ul>

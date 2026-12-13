@@ -16,7 +16,9 @@
         "vite": "^5.0.0"
     },
     "dependencies": {
+        "laravel-echo": "^1.19.0",
         "node-regon": "^1.1.0",
+        "pusher-js": "^8.4.0",
         "tom-select": "^2.5.2"
     }
 }

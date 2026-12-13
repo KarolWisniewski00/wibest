@@ -107,7 +107,7 @@ function readingPopup(readings) {
     return container;
 }
 
-function createMap(element, objects, fitReadings = false) {
+function createMap(element, objects, fitReadings, stopColor) {
     let visibleReadings = [];
     const maps = window.google.maps;
     const map = new maps.Map(element, {
@@ -173,7 +173,7 @@ function createMap(element, objects, fitReadings = false) {
             if (fitReadings) this.button.classList.add('rcp-map-reading-enter');
             Object.assign(this.button.style, {
                 position: 'absolute', width: '18px', height: '18px', borderRadius: '50%',
-                border: '2px solid white', background: start ? '#16a34a' : '#dc2626',
+                border: '2px solid white', background: start ? '#16a34a' : stopColor,
                 transform: start ? 'translate(-150%, -50%)' : 'translate(50%, -50%)',
                 cursor: 'pointer', boxShadow: '0 1px 4px #0006', zIndex: '1',
             });
@@ -265,7 +265,7 @@ function createMap(element, objects, fitReadings = false) {
     };
 }
 
-export function objectMaps({ objects, apiKey, readings = [], fitReadings = false }) {
+export function objectMaps({ objects, apiKey, readings = [], fitReadings = false, stopColor = '#dc2626' }) {
     // Keep Google Maps instances outside Alpine's reactive proxies.
     const instances = new Map();
     let disposed = false;
@@ -301,7 +301,7 @@ export function objectMaps({ objects, apiKey, readings = [], fitReadings = false
             }
             ready = loadObjectGoogleMaps(apiKey).then(() => {
                 if (disposed || window.__wibestMapsAuthFailed) return;
-                instances.set('card', createMap(this.$refs.cardMap, validObjects, fitReadings));
+                instances.set('card', createMap(this.$refs.cardMap, validObjects, fitReadings, stopColor));
                 instances.get('card').setReadings(currentReadings);
                 this.message = '';
             }).catch(error => {
@@ -322,7 +322,7 @@ export function objectMaps({ objects, apiKey, readings = [], fitReadings = false
             requestAnimationFrame(() => {
                 if (disposed || !this.fullMapOpen) return;
                 try {
-                    if (!instances.has('full')) instances.set('full', createMap(document.getElementById('objects-full-map'), validObjects, fitReadings));
+                    if (!instances.has('full')) instances.set('full', createMap(document.getElementById('objects-full-map'), validObjects, fitReadings, stopColor));
                     instances.get('full').setReadings(currentReadings);
                     instances.get('full').fit();
                 } catch {

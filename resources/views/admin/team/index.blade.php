@@ -13,8 +13,7 @@
             #table tr[data-team-record] > td { background-color: #1f2937; }
             #table tr[data-team-record]:hover > td { background-color: #374151; }
         }
-        [data-team-link]::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-        [data-team-link]:focus-visible::after { outline: 2px solid #9ca3af; outline-offset: -2px; }
+        /* Whole-record clicks use the delegated handler; absolute link overlays can escape table rows in Safari. */
         [data-team-record] a:not([data-team-link]), [data-team-record] button,
         [data-team-record] input, [data-team-record] select { position: relative; z-index: 2; }
     </style>

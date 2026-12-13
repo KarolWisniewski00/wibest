@@ -12,6 +12,16 @@ use Illuminate\Database\Eloquent\Builder;
 class Leave extends Model
 {
     use HasFactory;
+    use \Spatie\Activitylog\Traits\LogsActivity;
+
+    public function getActivitylogOptions(): \Spatie\Activitylog\LogOptions
+    {
+        return \Spatie\Activitylog\LogOptions::defaults()
+            ->useLogName('leave')
+            ->logOnly(['type', 'status', 'start_date', 'end_date', 'manager_id', 'user_id', 'days', 'working_days', 'non_working_days', 'is_used'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
     protected $fillable = [
         'user_id',
         'manager_id',

@@ -1,8 +1,12 @@
 <x-app-layout class="flex">
     @include('admin.elements.alerts')
     @if ($company)
+    <x-sidebar-left>
+        <li id="fixed-planning-preview"></li>
+    </x-sidebar-left>
+
     <!--MAIN-->
-    <x-main-no-filter>
+    <x-main>
         <x-setting.nav />
 
         <!--CONTENT-->
@@ -21,7 +25,7 @@
 
         </x-container-content-form>
         <!--CONTENT-->
-    </x-main-no-filter>
+    </x-main>
     <!--MAIN-->
     @else
     @include('admin.elements.end_config')

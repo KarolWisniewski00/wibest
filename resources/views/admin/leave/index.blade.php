@@ -5,9 +5,9 @@
         <x-sidebar-left>
             @if($role == 'admin' || $role == 'właściciel')
                 <x-search-filter />
-                <x-filter-date loader="leave">
+                <x-filter-date-user loader="leave">
                     {{ route('api.v1.leave.single.set.date') }}
-                </x-filter-date>
+                </x-filter-date-user>
             @else
                 <x-filter-date-user loader="leave">
                     {{ route('api.v1.leave.single.set.date') }}
@@ -25,16 +25,12 @@
                     <span>📋</span> Moje wnioski
                 </x-leave.header>
                 <!--HEADER-->
-                <div class="mb-4 mx-4 md:m-4 flex flex-col gap-4">
-                    <x-status-cello id="show-filter" class="">
-                        {{\Carbon\Carbon::createFromFormat('Y-m-d', $startDate)->format('d.m.Y')}} -
-                        {{\Carbon\Carbon::createFromFormat('Y-m-d', $endDate)->format('d.m.Y')}}
-                    </x-status-cello>
-                </div>
+                
             @else
                 <x-leave.header>
                     <span>📋</span> Moje E-Wnioski
                 </x-leave.header>
+            @endif
                 @php
                     $start = \Carbon\Carbon::parse($startDate);
                     $end = \Carbon\Carbon::parse($endDate);
@@ -104,7 +100,7 @@ Cały rok
                         Pokaż cały rok
                     </button>
                 </div>
-            @endif
+
             <!--CONTENT-->
             <x-container-content>
                 <!--MOBILE VIEW-->
@@ -117,7 +113,7 @@ Cały rok
                 <!--MOBILE VIEW-->
 
                 <!--PC VIEW-->
-                <x-table :headers="['Nazwa', 'Status', 'Ikona', 'Wniosek', 'Kiedy', 'Zrealizowano', 'Edycja', 'Anuluj']"
+                <x-table :separated-header="true" :headers="['Przełożony', 'Status', 'Ikona', 'Wniosek', 'Kiedy', 'Zrealizowano', 'Edycja', 'Anuluj', '']"
                     :items="$leaves" :checkBox="false" emptyMessage="Brak użytkowników do wyświetlenia.">
                     @foreach($leaves as $leave)
                         <x-row-leave :leave="$leave" />
@@ -133,4 +129,5 @@ Cały rok
     @else
         @include('admin.elements.end_config')
     @endif
+<x-leave.details-modal />
 </x-app-layout>

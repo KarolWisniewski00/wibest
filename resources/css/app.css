@@ -124,7 +124,7 @@ html[data-search-pending] #list > :not(.animate-pulse) { display: none; }
 
 
 
-.rcp-events-table table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; margin-bottom: -8px; }
+.rcp-events-table table { border-collapse: separate; border-spacing: 0 8px; }
 .rcp-events-table thead { background: transparent; }
 .rcp-events-table thead th { background: #f9fafb; }
 @media (prefers-color-scheme: dark) {
@@ -134,7 +134,7 @@ html[data-search-pending] #list > :not(.animate-pulse) { display: none; }
 .rcp-events-table tr > :last-child { border-radius: 0 12px 12px 0; }
 .rcp-events-table tbody tr > td { background: inherit; }
 
-.rcp-sessions-table table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; margin-bottom: -8px; }
+.rcp-sessions-table table { border-collapse: separate; border-spacing: 0 8px; }
 .rcp-sessions-table thead { background: transparent; }
 .rcp-sessions-table thead th { background: #f9fafb; }
 .rcp-sessions-table thead th:first-child { border-radius: 12px 0 0 12px; }
@@ -195,6 +195,22 @@ html[data-search-pending] #list > :not(.animate-pulse) { display: none; }
     font-size: 20px;
     color: rgb(17 24 39);
 }
+#toast-container > .toast-warning.rcp-clock-warning {
+    background-color: rgb(253 224 71);
+    color: rgb(17 24 39);
+    background-image: none !important;
+    padding-left: 52px;
+}
+#toast-container > .rcp-clock-warning::before {
+    content: "\f071";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+}
 .object-results-pending > .divide-y,
 .object-results-pending [data-object-list-content],
 .object-results-pending [data-object-mobile-work],
@@ -223,6 +239,23 @@ html[data-search-pending] #list > :not(.animate-pulse) { display: none; }
 }
 
 @layer components {
+    .leave-range-calendar td { color: #374151; }
+    .leave-range-calendar .leave-range-day { background: #e5e7eb; color: #374151; }
+    .leave-range-calendar .leave-range-day.leave-range-work,
+    .leave-work-swatch { @apply bg-orange-300 text-gray-900; }
+    .leave-range-calendar .leave-range-day.leave-range-free,
+    .leave-free-swatch { @apply bg-green-300 text-gray-900; }
+    .leave-holiday-swatch { @apply bg-rose-300 text-gray-900; }
+    .leave-range-calendar .leave-range-outside:not(.leave-range-day):not(.leave-calendar-holiday) { opacity: .45; }
+    .leave-range-calendar .leave-calendar-holiday time { @apply bg-rose-300 text-gray-900; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; padding: 0 .4rem; border-radius: .5rem; font-weight: 700; }
+    .leave-range-calendar .leave-range-left { border-top-left-radius: .75rem; border-bottom-left-radius: .75rem; }
+    .leave-range-calendar .leave-range-right { border-top-right-radius: .75rem; border-bottom-right-radius: .75rem; }
+    @media (prefers-color-scheme: dark) {
+        .leave-range-calendar td { color: #e5e7eb; }
+        .leave-range-calendar .leave-range-day { background: #374151; color: #e5e7eb; }
+        .leave-range-calendar .leave-range-day.leave-range-work { @apply bg-orange-300 text-gray-900; }
+        .leave-range-calendar .leave-range-day.leave-range-free { @apply bg-green-300 text-gray-900; }
+    }
     .record-open-icon {
         @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-transparent text-gray-600 transition-colors dark:text-gray-400;
     }
@@ -286,3 +319,28 @@ body .object-edit-form #object_type + .ts-wrapper:focus-within {
 @media (prefers-color-scheme: dark) {
     body .object-edit-form #object_type + .ts-wrapper { border-color: #4b5563 !important; }
 }
+/* Leave wizard: immediate range selection, shared by both displayed months. */
+.leave-pick-day {
+    display: flex; position: relative; flex-direction: column; align-items: center;
+    min-width: 0; min-height: 5.5rem; padding: .6rem .1rem;
+    border: 1px solid transparent; border-radius: .875rem;
+    background: #f9fafb; color: #111827;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+.leave-pick-day:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+.leave-pick-available:hover { background: #f3f4f6; border-color: #86efac; }
+.leave-pick-day.leave-pick-green-edge { background: #86efac; color: #111827; }
+.leave-pick-day.leave-pick-green-range { background: #dcfce7; color: #166534; }
+.leave-pick-day.leave-pick-rose-edge { background: #fca5a5; color: #111827; }
+.leave-pick-day.leave-pick-rose-range { background: #fee2e2; color: #991b1b; }
+.leave-pick-taken { background: #f3f4f6; color: #6b7280; cursor: not-allowed; }
+.leave-pick-day.leave-pick-outside { opacity: .3; }
+.leave-pick-day.leave-pick-today { @apply border-rose-300; box-shadow: inset 0 0 0 1px theme('colors.rose.300'); }
+@media (prefers-color-scheme: dark) {
+    .leave-pick-day { background: #111827; color: #e5e7eb; }
+    .leave-pick-available:hover { background: #374151; border-color: #86efac; }
+    .leave-pick-day.leave-pick-green-range { background: #14532d; color: #bbf7d0; }
+    .leave-pick-day.leave-pick-rose-range { background: #7f1d1d; color: #fecaca; }
+    .leave-pick-taken { background: #1a2332; color: #9ca3af; }
+}
+@media (prefers-reduced-motion: reduce) { .leave-pick-day { transition: none; } }

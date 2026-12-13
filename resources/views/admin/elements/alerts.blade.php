@@ -3,6 +3,9 @@
 <input type="hidden" value="{{ Session::get('warning') }}" id="warning">
 <script>
     $(document).ready(function() {
+@if(session('annual_range_info'))
+toastr.info(@js(session('annual_range_info')), '', { positionClass: 'toast-top-center', timeOut: 5000, closeButton: true });
+@endif
         toastr.options = {
             "positionClass": "toast-top-center", // Wyświetl na środku u góry
             "timeOut": "5000", // Czas trwania (5 sekund)

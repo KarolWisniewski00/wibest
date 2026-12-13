@@ -1,7 +1,9 @@
 @props(['user'])
 <tr data-team-record class="group cursor-pointer snap-center text-center rounded-xl">
 
-    <td class="p-5 align-top"><x-team-user-identity :user="$user" /></td>
+    <td class="min-w-[18rem] p-5 align-top">
+        <x-team-user-identity :user="$user" :nowrap="true" />
+    </td>
     <td class="p-5 align-top"><x-team-user-details :user="$user" /></td>
 
     <td class="px-2 py-2">

@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Services\WorkClockAlerts;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 use Illuminate\Session\TokenMismatchException;
@@ -26,6 +27,7 @@ class Handler extends ExceptionHandler
         'token',
         'access_token',
         'authorization',
+        'g-recaptcha-response',
     ];
 
     /**
@@ -47,6 +49,28 @@ class Handler extends ExceptionHandler
     }
     public function render($request, Throwable $exception)
     {
+        if ($request->expectsJson() && $request->routeIs('api.work.start', 'api.work.stop')) {
+            $message = match (true) {
+                $exception instanceof ValidationException => 'Sprawdź dane przekazane do zegara.',
+                $exception instanceof TokenMismatchException => 'Sesja logowania wygasła. Odśwież stronę i zaloguj się ponownie.',
+                $exception instanceof HttpExceptionInterface && $exception->getStatusCode() === 429 =>
+                    'Zbyt wiele prób zapisu. Spróbuj ponownie za chwilę.',
+                default => null,
+            };
+            if ($message && $request->user()) {
+                app(WorkClockAlerts::class)->report(
+                    $request,
+                    $request->routeIs('api.work.start') ? 'start' : 'stop',
+                    'clock_request_rejected',
+                    $message,
+                    exception: $exception,
+                );
+            }
+            if ($message && $exception instanceof TokenMismatchException) {
+                return response()->json(['message' => $message], 419);
+            }
+        }
+
         if ($exception instanceof TokenMismatchException) {
             // Możesz zwrócić np. redirect do tej samej strony
             return redirect()

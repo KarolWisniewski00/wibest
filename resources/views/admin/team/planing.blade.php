@@ -3,11 +3,7 @@
     @if ($company)
     <!--SIDE BAR-->
     <x-sidebar-left>
-        <li>
-            <div class="p-2 text-sm text-blue-300 rounded-lg dark:text-blue-300">
-                Edycja planingu użytkownika.
-            </div>
-        </li>
+        <li id="fixed-planning-preview"></li>
     </x-sidebar-left>
     <!--SIDE BAR-->
 

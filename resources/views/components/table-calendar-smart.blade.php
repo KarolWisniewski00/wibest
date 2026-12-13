@@ -45,7 +45,7 @@
                 </th>
                 @endif
                 @foreach ($headers as $header)
-                @if($header == 'Nazwa')
+                @if(in_array($header, ['Nazwa', 'Pracownik']))
                 @if($checkBox)
                 <th scope="col" class="px-2 py-2 text-start sticky md:left-8 md:z-40 bg-gray-50 dark:bg-gray-700">{{ $header }}</th>
                 @else

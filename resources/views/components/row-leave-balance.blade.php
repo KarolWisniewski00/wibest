@@ -1,11 +1,11 @@
 @props(['leave'])
 <tr class="snap-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-center">
-    <td class="px-2 py-2  min-w-[200px]">
-        <div
-            class="text-gray-600 dark:text-gray-300 flex justify-start items-center gap-2 font-semibold uppercase tracking-widest">
-            <x-user-photo :user="$leave->user" />
-            <x-user-name :user="$leave->user" />
-        </div>
+    <td class="min-w-[18rem] px-5 py-4">
+        @if($leave->user->exists)
+            <x-team-user-identity :user="$leave->user" :nowrap="true" />
+        @else
+            <span class="text-gray-500 dark:text-gray-400">{{ $leave->user->name }}</span>
+        @endif
     </td>
     <td class="px-3 py-2 font-semibold text-xl  text-gray-700 dark:text-gray-50  min-w-[200px]">
         <div class="flex flex-col items-center justify-center gap-2 my-auto">

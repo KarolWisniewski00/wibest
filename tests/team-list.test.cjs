@@ -68,6 +68,21 @@ test('neutral row/card click opens profile; interactive elements and text select
     s.window.getSelection = () => 'selected'; click.call(row, event); assert.equal(clicks, 1);
 });
 
+test('each clicked record opens its own profile after more records are loaded', () => {
+    const s = setup();
+    respond(s.requests[0], 'initial', true);
+    s.handlers.get('window:scroll.team')();
+    respond(s.requests[1], 'next page');
+    const opened = [];
+    const records = [7, 12, 29].map(id => ({
+        querySelector: () => ({href: `/profile/${id}`, click: () => opened.push(id)}),
+    }));
+    const click = s.handlers.get('document:click.team auxclick.team');
+    const event = {target: {interactive: false}, button: 0, preventDefault() {}};
+    for (const index of [0, 2, 1, 0]) click.call(records[index], event);
+    assert.deepEqual(opened, [7, 29, 12, 7]);
+});
+
 test('failed requests stop automatic loading until a filter changes', () => {
     const s = setup(); s.requests[0].failure(null, 'error'); s.requests[0].finish();
     s.handlers.get('window:scroll.team')(); assert.equal(s.requests.length, 1);

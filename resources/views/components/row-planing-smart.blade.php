@@ -1,12 +1,11 @@
-@props(['user'])
+@props(['user', 'readOnly' => false])
+@php
+    $tileTag = $readOnly ? 'div' : 'a';
+@endphp
 <tr class="snap-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-center">
 
-    <td class="px-1 py-1 sticky md:left-0 md:z-20 bg-white dark:bg-gray-800">
-        <div
-            class="text-gray-600 dark:text-gray-300 flex justify-start items-center gap-1 font-semibold uppercase tracking-widest">
-            <x-user-photo :user="$user" />
-            <x-user-name :user="$user" />
-        </div>
+    <td class="min-w-[280px] px-4 py-4 sticky md:left-0 md:z-20 bg-white dark:bg-gray-800">
+        <x-team-user-identity :user="$user" :compact="true" :linked="!$readOnly" />
     </td>
     @php
         $dates = $user->dates ?? [];
@@ -34,6 +33,9 @@
 
                 // 🔸 Łącz tylko jeśli status i godziny są identyczne
                 for ($j = $i + 1; $j < $count; $j++) {
+                    if ($currentStatus === 'holiday') {
+                        break;
+                    }
                     $nextStatus = $entries[$j];
                     $nextObj = $user->objs[$keys[$j]] ?? null;
                     try {
@@ -62,7 +64,7 @@
                 <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
                     class="px-1 py-1 font-semibold text-lg text-gray-900 dark:text-gray-900 border-x border-gray-200 dark:border-gray-700">
 
-                    <a href="@if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel') {{route('calendar.work-schedule.edit', $user->objs[$keys[$i]])}} @endif"
+                    <{{ $tileTag }} @unless($readOnly) href="@if(!$readOnly && in_array($role, ['admin', 'menedżer', 'właściciel'])) {{route('calendar.work-schedule.edit', $user->objs[$keys[$i]])}} @endif" @endunless
                         class=" flex flex-col items-center justify-center text-center 
                                         w-full rounded-2xl p-1
                                         @if($user->objs[$keys[$i]]->type == 'night')
@@ -90,15 +92,15 @@
                             </span>
                         </div>
 
-                    </a>
+                    </{{ $tileTag }}>
                 </td>
             @elseif ($currentStatus === 'leave')
                 <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
                     class="px-1 py-1 font-semibold text-lg text-gray-900 dark:text-gray-900 border-x border-gray-200 dark:border-gray-700">
                     @php
-                        $user_auth = auth()->user();
+                        $user_auth = $readOnly ? (object) ['role' => 'guest'] : auth()->user();
                     @endphp
-                    <a href="@if($user_auth->role == 'admin' || $user_auth->role == 'właściciel' || $user_auth->role == 'menedżer') {{route('leave.pending.edit', $currentObj)}} @else {{route('leave.single.edit', $currentObj)}} @endif"
+                    <{{ $tileTag }} @unless($readOnly) href="@if($user_auth->role == 'admin' || $user_auth->role == 'właściciel' || $user_auth->role == 'menedżer') {{route('leave.pending.edit', $currentObj)}} @else {{route('leave.single.edit', $currentObj)}} @endif" @endunless
                         class=" flex flex-col items-center justify-center text-center 
                                         w-full bg-pink-200 dark:bg-pink-400/60
                                         rounded-2xl p-1 transition-colors duration-200 
@@ -112,13 +114,13 @@
                                 {{ config('leavetypes.shortType.' . $currentObj->type, '') }}
                             </span>
                         </div>
-                    </a>
+                    </{{ $tileTag }}>
                 </td>
             @elseif ($currentStatus === 'static')
                 <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
                     class="px-1 py-1 font-semibold text-lg text-gray-900 dark:text-gray-900 border-x border-gray-200 dark:border-gray-700">
 
-                    <a href="@if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel') {{ route('team.user.planing', $user) }} @endif"
+                    <{{ $tileTag }} @unless($readOnly) href="@if(!$readOnly && in_array($role, ['admin', 'menedżer', 'właściciel'])) {{ route('team.user.planing', $user) }} @endif" @endunless
                         class=" flex flex-col items-center justify-center text-center w-full
                                     bg-blue-200 dark:bg-blue-400/70 rounded-2xl p-1
                                     transition-colors duration-200 hover:bg-blue-300 dark:hover:bg-blue-500/80">
@@ -131,10 +133,13 @@
                                 STA
                             </span>
                         </div>
-                    </a>
+                    </{{ $tileTag }}>
                 </td>
             @elseif ($currentStatus === 'holiday')
-                <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
+                @php
+                    $holidayName = \App\Services\PolishHoliday::name(\Carbon\Carbon::createFromFormat('!d.m.y', $startDate)) ?? 'Święto ustawowo wolne';
+                @endphp
+                <td colspan="{{ $span }}" title="{{ $holidayName }} ({{ $startDate }})"
                     class="px-1 py-1 font-semibold text-lg text-gray-900 dark:text-gray-900 border-x border-gray-200 dark:border-gray-700">
 
                     <div class=" flex flex-col items-center justify-center text-center 
@@ -165,15 +170,15 @@
                                 dark:hover:bg-gray-700
                             @endif">
                     @if($user->working_hours_regular == 'zmienny planing')
-                        @if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel')
+                        @if(!$readOnly && in_array($role, ['admin', 'menedżer', 'właściciel']))
 
                         @endif
                     @else
 
                         @if($user->working_hours_custom != null && $user->working_hours_from != null && $user->working_hours_to != null && $user->working_hours_start_day != null && $user->working_hours_stop_day != null)
                         @else
-                            @if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel')
-                                <a href="{{ route('team.user.config_planing', $user->id) }}" class="flex flex-col items-center justify-center text-center 
+                            @if(!$readOnly && in_array($role, ['admin', 'menedżer', 'właściciel']))
+                                <{{ $tileTag }} @unless($readOnly) href="{{ route('team.user.config_planing', $user->id) }}" @endunless class="flex flex-col items-center justify-center text-center 
                                                     w-full rounded-2xl p-1  
                                                     bg-yellow-300 dark:bg-yellow-400
                                                     transition-colors duration-200 
@@ -190,7 +195,7 @@
                                         </span>
                                     </div>
 
-                                </a>
+                                </{{ $tileTag }}>
                             @else
                                 <div class="flex flex-col items-center justify-center text-center 
                                                     w-full   rounded-2xl p-1

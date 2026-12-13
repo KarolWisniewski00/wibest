@@ -46,6 +46,9 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('work-clock-status', fn (Request $request) => [
             Limit::perMinute(60)->by((string) ($request->user()?->id ?: $request->ip())),
         ]);
+        RateLimiter::for('work-clock-diagnostics', fn (Request $request) => [
+            Limit::perMinute(10)->by((string) ($request->user()?->id ?: $request->ip())),
+        ]);
 
         $this->routes(function () {
             Route::middleware('api')

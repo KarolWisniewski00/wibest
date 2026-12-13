@@ -16,22 +16,30 @@
             @csrf
 
             <div>
-                <x-label for="name" value="{{ __('Name') }}" />
+                <label for="name" class="flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span aria-hidden="true">👤</span> Imię i nazwisko
+                </label>
                 <x-input id="name" class="w-full mt-2 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-lg font-semibold" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
             </div>
 
             <div class="mt-4">
-                <x-label for="email" value="{{ __('Email') }}" />
+                <label for="email" class="flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span aria-hidden="true">📧</span> Email
+                </label>
                 <x-input id="email" class="w-full mt-2 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-lg font-semibold" type="email" name="email" :value="old('email')" required autocomplete="username" />
             </div>
 
             <div class="mt-4">
-                <x-label for="password" value="{{ __('Hasło') }}" />
+                <label for="password" class="flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span aria-hidden="true">🔐</span> Hasło
+                </label>
                 <x-input id="password" class="w-full mt-2 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-lg font-semibold" type="password" name="password" required autocomplete="new-password" />
             </div>
 
             <div class="mt-4">
-                <x-label for="password_confirmation" value="{{ __('Powtórz hasło') }}" />
+                <label for="password_confirmation" class="flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span aria-hidden="true">🔐</span> Powtórz hasło
+                </label>
                 <x-input id="password_confirmation" class="w-full mt-2 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-lg font-semibold" type="password" name="password_confirmation" required autocomplete="new-password" />
             </div>
 

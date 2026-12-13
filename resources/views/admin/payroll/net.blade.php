@@ -91,7 +91,7 @@
             </section>
             <section class="payroll-card">
                 <x-payroll.section-heading icon="fa-file-signature" icon-background="bg-gradient-to-br from-pink-200 to-rose-100 text-pink-700 dark:from-pink-500/20 dark:to-rose-500/10 dark:text-pink-300" icon-class="hidden sm:flex h-16 w-16 rounded-2xl text-2xl" title="E-wnioski" :employee="$user->name" :period="$period" description="Zaakceptowane i zrealizowane wnioski przyjęte do rozliczenia wynagrodzenia." />
-                <details data-animated-config class="mt-4"><summary class="cursor-pointer font-semibold text-green-700 dark:text-green-300">Wnioski przyjęte do rozliczenia ({{ count($row['leaves']) }})</summary><ul class="mt-3 space-y-2 text-sm">@forelse($row['leaves'] as $leave)<li>#{{ $leave['id'] }} · {{ $leave['type'] }} · {{ $leave['start'] }} – {{ $leave['end'] }} · {{ $leave['status'] }}</li>@empty<li>Brak zaakceptowanych / zrealizowanych wniosków.</li>@endforelse</ul></details>
+                <details data-animated-config class="mt-4"><summary class="cursor-pointer font-semibold text-green-700 dark:text-green-300">Wnioski przyjęte do rozliczenia ({{ count($row['leaves']) }})</summary>@include('admin.payroll.leave-list', ['leaves' => $row['leaves']])</details>
             </section>
             <x-team-info-card class="payroll-card" id="payment-history">
                 <div class="flex items-start gap-5">

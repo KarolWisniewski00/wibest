@@ -7,8 +7,11 @@
     'endDate' => null,
 ])
 @if($obj_status == 'holiday')
+    @php
+        $holidayName = $dateInfo ? (\App\Services\PolishHoliday::name(\Carbon\Carbon::createFromFormat('!d.m.y', $dateInfo)) ?? 'Święto ustawowo wolne') : 'Święto ustawowo wolne';
+    @endphp
 
-    <div class="min-h-[130px] md:min-h-[175px] flex flex-col items-center justify-center text-center
+    <div title="{{ $holidayName }}" class="min-h-[130px] md:min-h-[175px] flex flex-col items-center justify-center text-center
                         w-full bg-rose-200 dark:bg-rose-400/60
                         rounded-2xl p-2 transition-colors duration-200
                         hover:bg-rose-300 dark:hover:bg-rose-500/70">
@@ -26,10 +29,8 @@
             <div class="flex flex-col items-center text-[0.65rem] md:text-sm
                                 text-gray-800 dark:text-gray-100 leading-tight">
 
-                <div class="font-semibold tracking-widest uppercase
-                                    max-w-[4ch] truncate sm:max-w-[8ch]
-                                    md:max-w-[10ch] lg:max-w-[10ch]">
-                    Święto
+                <div class="font-semibold uppercase break-words">
+                    {{ $holidayName }}
                 </div>
 
                 <div class="text-[0.6rem] mt-1 font-medium tracking-widest

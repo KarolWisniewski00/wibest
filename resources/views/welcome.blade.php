@@ -59,16 +59,9 @@
     </script>
 
     <!-- Assets -->
-    <script src="https://kit.fontawesome.com/e37acf9c2e.js" crossorigin="anonymous"></script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Raleway:wght@500;700;900&display=swap"
-        rel="stylesheet">
+    <x-public-site-assets />
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         * {
             font-family: "Lato", sans-serif;
@@ -85,91 +78,7 @@
 </head>
 
 <body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-500">
-    <!-- HEADER -->
-    <header x-data="{ open: false }"
-        class="flex flex-col justify-center items-center shadow bg-white dark:bg-gray-800 sticky top-0 z-50">
-        <div class="max-w-[85rem] flex justify-between items-center w-full px-8 h-20">
-            <!-- Logo -->
-            <div class="w-1/3 shrink-0 flex items-center justify-start">
-                <a href="{{ route('dashboard') }}">
-                    <span
-                        class="sm:order-1 text-green-300 flex-none text-xl font-semibold focus:outline-none focus:opacity-80 dark:text-green-300"
-                        style='font-family: "Raleway", sans-serif;'>WIBEST</span>
-                </a>
-            </div>
-
-            <!-- MENU -->
-            <nav class="w-1/3 hidden md:flex items-center justify-center gap-6 text-sm font-semibold">
-                <x-nav-link class="h-20 text-nowrap" href="{{ route('welcome') }}"
-                    :active="request()->routeIs('welcome')">
-                    <i class="fa-solid fa-house"></i>
-                </x-nav-link>
-                <x-nav-link class="h-20 text-nowrap" href="{{ route('function') }}"
-                    :active="request()->routeIs('function')">
-                    <i class="fa-solid fa-rocket mr-2"></i>Funkcje
-                </x-nav-link>
-                <x-nav-link class="h-20 text-nowrap" href="{{ route('about') }}" :active="request()->routeIs('about')">
-                    <i class="fa-solid fa-users mr-2"></i>O nas
-                </x-nav-link>
-                <x-nav-link class="h-20 text-nowrap" href="{{ route('blog') }}" :active="request()->routeIs('blog')">
-                    <i class="fa-solid fa-blog mr-2"></i>Blog
-                </x-nav-link>
-                <x-nav-link class="h-20 text-nowrap" href="{{ route('contact') }}"
-                    :active="request()->routeIs('contact')">
-                    <i class="fa-solid fa-phone mr-2"></i>Kontakt
-                </x-nav-link>
-            </nav>
-
-            <!-- CTA -->
-            <div class="w-1/3 flex items-center justify-end gap-3">
-                <a href="{{route('login')}}" id="theme-toggle"
-                    class="system-font justify-center text-xs lg:text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-green-300 text-gray-900 dark:bg-green-300 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-green-200 dark:hover:bg-green-400 focus:bg-green-200 dark:focus:bg-green-300 active:bg-green-200 dark:active:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 dark:focus:ring-offset-green-800 transition ease-in-out duration-150">
-                    <i class="fa-solid fa-arrow-right-to-bracket mr-2"></i>Logowanie
-                </a>
-                <!-- Hamburger -->
-                <div class="flex items-center md:hidden">
-                    <button @click="open = ! open"
-                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
-                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex"
-                                stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16" />
-                            <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden"
-                                stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-
-        </div>
-        <!-- Responsive Navigation Menu -->
-        <div :class="{'block': open, 'hidden': ! open}" class="hidden md:hidden w-full">
-            <div class="pt-2 pb-3 space-y-1">
-                <x-responsive-nav-link class="h-full text-center" href="{{ route('welcome') }}"
-                    :active="request()->routeIs('welcome')">
-                    <i class="fa-solid fa-house mr-2"></i>Strona główna
-                </x-responsive-nav-link>
-                <x-responsive-nav-link class="h-full text-center" href="{{ route('function') }}"
-                    :active="request()->routeIs('function')">
-                    <i class="fa-solid fa-rocket mr-2"></i>Funkcje
-                </x-responsive-nav-link>
-                <x-responsive-nav-link class="h-full text-center" href="{{ route('about') }}"
-                    :active="request()->routeIs('about')">
-                    <i class="fa-solid fa-users mr-2"></i>O nas
-                </x-responsive-nav-link>
-                <x-responsive-nav-link class="h-full text-center" href="{{ route('blog') }}"
-                    :active="request()->routeIs('blog')">
-                    <i class="fa-solid fa-blog mr-2"></i>Blog
-                </x-responsive-nav-link>
-                <x-responsive-nav-link class="h-full text-center" href="{{ route('contact') }}"
-                    :active="request()->routeIs('contact')">
-                    <i class="fa-solid fa-phone mr-2"></i>Kontakt
-                </x-responsive-nav-link>
-            </div>
-        </div>
-    </header>
+    <x-public-header />
     <section
         class="bg-gradient-to-br from-gray-100 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-white overflow-hidden">
         <div class="max-w-[85rem] mx-auto px-8 py-8 lg:py-24 grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
@@ -188,7 +97,7 @@
                 </p>
 
                 <div class="mt-4 flex flex-col md:flex-row gap-4">
-                    <a href="{{route('login')}}" id="theme-toggle"
+                    <a href="{{ route('register') }}"
                         class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-green-300 text-gray-900 dark:bg-green-300 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-green-200 dark:hover:bg-green-400 focus:bg-green-200 dark:focus:bg-green-300 active:bg-green-200 dark:active:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 dark:focus:ring-offset-green-800 transition ease-in-out duration-150">
                         Wypróbuj za darmo
                     </a>
@@ -445,6 +354,14 @@
                         let startTime = null;
                         let endTime = null;
 
+                        const clockClickSound = new Audio(@json(asset('sounds/startstop.wav')));
+                        clockClickSound.preload = 'none';
+
+                        function playClockClick() {
+                            clockClickSound.currentTime = 0;
+                            clockClickSound.play().catch(() => {});
+                        }
+
                         function formatTime(totalSeconds) {
                             const hours = Math.floor(totalSeconds / 3600);
                             const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -495,6 +412,7 @@
                                 return;
                             }
 
+                            playClockClick();
                             startTime = new Date();
                             endTime = null;
 
@@ -524,6 +442,7 @@
                         // STOP
                         $('#stopButton').on('click', function () {
 
+                            playClockClick();
                             clearInterval(timerInterval);
                             timerInterval = null;
 
@@ -756,6 +675,9 @@
                         </div>
                     </div>
 
+                    <p class="col-span-2 text-center text-sm text-gray-600 dark:text-gray-300">
+                        Przykładowe wpisy RCP z godzinami pracy, nadgodzinami i zadaniem.
+                    </p>
                 </div>
 
                 <!-- RIGHT: korzyści RCP -->
@@ -853,13 +775,13 @@
 
                     <!-- CTA -->
                     <div class="mt-8 flex flex-col gap-4">
-                        <a href="{{route('login')}}" id="theme-toggle"
+                        <a href="{{ route('register') }}"
                             class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-green-300 text-gray-900 dark:bg-green-300 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-green-200 dark:hover:bg-green-400 focus:bg-green-200 dark:focus:bg-green-300 active:bg-green-200 dark:active:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 dark:focus:ring-offset-green-800 transition ease-in-out duration-150">
                             Wypróbuj za darmo
                         </a>
 
-                        <a href="{{ route('function') }}"
-                            class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                        <a href="{{ route('module.rcp') }}" aria-label="Dowiedz się więcej o rejestracji czasu pracy"
+                            class="system-font justify-center text-center text-lg min-h-11 inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 dark:focus:text-gray-900 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
                             Dowiedz się więcej
                         </a>
                     </div>
@@ -1000,13 +922,13 @@
 
                     <!-- CTA -->
                     <div class="mt-8 flex flex-col gap-4">
-                        <a href="{{route('login')}}" id="theme-toggle"
+                        <a href="{{ route('register') }}"
                             class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-green-300 text-gray-900 dark:bg-green-300 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-green-200 dark:hover:bg-green-400 focus:bg-green-200 dark:focus:bg-green-300 active:bg-green-200 dark:active:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 dark:focus:ring-offset-green-800 transition ease-in-out duration-150">
                             Wypróbuj za darmo
                         </a>
 
-                        <a href="{{ route('function') }}"
-                            class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                        <a href="{{ route('module.e-wnioski') }}" aria-label="Dowiedz się więcej o e-Wnioskach"
+                            class="system-font justify-center text-center text-lg min-h-11 inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 dark:focus:text-gray-900 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
                             Dowiedz się więcej
                         </a>
                     </div>
@@ -1221,6 +1143,9 @@
                             </div>
                         </div>
                     </div>
+                    <p class="text-center text-sm text-gray-600 dark:text-gray-300">
+                        Przykładowe rodzaje e-Wniosków, które pracownik może złożyć w panelu.
+                    </p>
                 </div>
             </div>
         </div>
@@ -1333,6 +1258,9 @@
                         </div>
 
                     </div>
+                    <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-300">
+                        Przykłady godzin pracy w grafiku stałym i zmiennym, w tym zmiana nocna.
+                    </p>
                 </div>
 
                 <!-- RIGHT -->
@@ -1416,13 +1344,13 @@
 
                     <!-- CTA -->
                     <div class="mt-8 flex flex-col gap-4">
-                        <a href="{{route('login')}}" id="theme-toggle"
+                        <a href="{{ route('register') }}"
                             class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-green-300 text-gray-900 dark:bg-green-300 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-green-200 dark:hover:bg-green-400 focus:bg-green-200 dark:focus:bg-green-300 active:bg-green-200 dark:active:bg-green-400 focus:outline-none focus:ring-2 focus:ring-green-300 focus:ring-offset-2 dark:focus:ring-offset-green-800 transition ease-in-out duration-150">
                             Wypróbuj za darmo
                         </a>
 
-                        <a href="{{ route('function') }}"
-                            class="system-font justify-center text-lg min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold dark:text-gray-900 uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                        <a href="{{ route('module.planning') }}" aria-label="Dowiedz się więcej o module Planning"
+                            class="system-font justify-center text-center text-lg min-h-11 inline-flex items-center px-4 py-2 bg-gray-800 text-white dark:bg-gray-700 border border-transparent rounded-lg font-semibold uppercase tracking-widest hover:bg-gray-700 hover:text-white dark:hover:bg-gray-300 dark:hover:text-gray-900 focus:bg-gray-700 dark:focus:bg-gray-300 dark:focus:text-gray-900 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
                             Dowiedz się więcej
                         </a>
                     </div>
@@ -1440,130 +1368,135 @@
             <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 
                 <!-- TELEFON -->
-                <div class="flex justify-center lg:justify-start overflow-hidden h-[430px] lg:h-[480px]">
+                <figure class="min-w-0">
+                    <div class="flex justify-center lg:justify-start overflow-hidden h-[430px] lg:h-[480px]">
 
-                    <div class="relative lg:scale-[1.18] mx-auto -translate-y-52">
+                        <div class="relative lg:scale-[1.18] mx-auto -translate-y-52">
 
-                        <!-- PHONE -->
-                        <div
-                            class="relative mx-auto border-[14px] border-gray-300 dark:border-gray-700 bg-gray-200 dark:bg-gray-800 rounded-[2.8rem] h-[620px] w-[310px]">
-
-                            <!-- BUTTONS -->
+                            <!-- PHONE -->
                             <div
-                                class="h-[34px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[78px] rounded-s-lg">
-                            </div>
+                                class="relative mx-auto border-[14px] border-gray-300 dark:border-gray-700 bg-gray-200 dark:bg-gray-800 rounded-[2.8rem] h-[620px] w-[310px]">
 
-                            <div
-                                class="h-[50px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[132px] rounded-s-lg">
-                            </div>
-
-                            <div
-                                class="h-[50px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[190px] rounded-s-lg">
-                            </div>
-
-                            <div
-                                class="h-[68px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -right-[17px] top-[148px] rounded-e-lg">
-                            </div>
-
-                            <!-- SCREEN -->
-                            <div
-                                class="rounded-[2.1rem] overflow-hidden w-[282px] h-[592px] bg-gray-50 dark:bg-gray-950 flex flex-col relative">
-
-                                <!-- NOTCH -->
+                                <!-- BUTTONS -->
                                 <div
-                                    class="absolute top-0 left-1/2 -translate-x-1/2 w-[145px] h-[30px] bg-gray-800 rounded-b-3xl z-10">
+                                    class="h-[34px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[78px] rounded-s-lg">
                                 </div>
 
-                                <!-- HEADER -->
                                 <div
-                                    class="pt-8 px-4 pb-3 border-b border-gray-200 dark:border-gray-800 text-center text-sm font-bold tracking-wide text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-950">
-                                    WIBEST
+                                    class="h-[50px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[132px] rounded-s-lg">
                                 </div>
 
-                                <!-- CHAT -->
-                                <div class="flex-1 flex flex-col justify-end p-4 space-y-4">
-
-                                    <!-- SMS -->
-                                    <div
-                                        class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
-
-                                        <div class="font-semibold text-green-700 dark:text-green-300">
-                                            Start nadgodzin
-                                        </div>
-
-                                        <div class="mt-2 text-gray-600 dark:text-gray-300">
-                                            Dzisiejsza norma:
-                                            <span class="block font-bold text-gray-900 dark:text-white">
-                                                08:00:00
-                                            </span>
-                                        </div>
-
-                                        <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
-                                            wibest.pl/login </div>
-                                    </div>
-
-                                    <!-- SMS -->
-                                    <div
-                                        class="bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
-
-                                        <div class="font-semibold text-green-700 dark:text-green-300">
-                                            Koniec pracy
-                                        </div>
-
-                                        <div class="mt-2 text-gray-600 dark:text-gray-300">
-                                            Dzisiejsza norma:
-                                            <span class="block font-bold text-gray-900 dark:text-white">
-                                                08:04:13
-                                            </span>
-                                        </div>
-
-                                        <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
-                                            wibest.pl/login </div>
-                                    </div>
-
-                                    <!-- SMS -->
-                                    <div
-                                        class="bg-pink-50 dark:bg-pink-500/10 border border-pink-200 dark:border-pink-500/20 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
-
-                                        <div class="font-semibold text-pink-700 dark:text-pink-300">
-                                            Zaakceptowano wniosek
-                                        </div>
-
-                                        <div class="mt-2 text-gray-700 dark:text-gray-300">
-                                            Zwolnienie lekarskie
-                                            <span class="block font-semibold text-gray-900 dark:text-white">
-                                                Karol Wiśniewski
-                                            </span>
-
-                                            <span class="text-xs">
-                                                28.01.2026 – 29.01.2026
-                                            </span>
-                                        </div>
-
-                                        <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
-                                            wibest.pl/login </div>
-                                    </div>
-
-                                </div>
-
-                                <!-- INPUT -->
                                 <div
-                                    class="p-4 border-t border-gray-200 dark:border-gray-800 flex items-center gap-2 bg-white dark:bg-gray-950">
-
-                                    <div
-                                        class="flex-1 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-full h-10">
-                                    </div>
-
-                                    <div
-                                        class="w-10 h-10 bg-gray-100 dark:bg-gray-500/20 border border-gray-200 dark:border-gray-500/20 rounded-full flex items-center justify-center text-gray-700 dark:text-gray-300">
-                                        →
-                                    </div>
+                                    class="h-[50px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -left-[17px] top-[190px] rounded-s-lg">
                                 </div>
 
+                                <div
+                                    class="h-[68px] w-[3px] bg-gray-300 dark:bg-gray-700 absolute -right-[17px] top-[148px] rounded-e-lg">
+                                </div>
+
+                                <!-- SCREEN -->
+                                <div
+                                    class="rounded-[2.1rem] overflow-hidden w-[282px] h-[592px] bg-gray-50 dark:bg-gray-950 flex flex-col relative">
+
+                                    <!-- NOTCH -->
+                                    <div
+                                        class="absolute top-0 left-1/2 -translate-x-1/2 w-[145px] h-[30px] bg-gray-800 rounded-b-3xl z-10">
+                                    </div>
+
+                                    <!-- HEADER -->
+                                    <div
+                                        class="pt-8 px-4 pb-3 border-b border-gray-200 dark:border-gray-800 text-center text-sm font-bold tracking-wide text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-950">
+                                        WIBEST
+                                    </div>
+
+                                    <!-- CHAT -->
+                                    <div class="flex-1 flex flex-col justify-end p-4 space-y-4">
+
+                                        <!-- SMS -->
+                                        <div
+                                            class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
+
+                                            <div class="font-semibold text-green-700 dark:text-green-300">
+                                                Start nadgodzin
+                                            </div>
+
+                                            <div class="mt-2 text-gray-600 dark:text-gray-300">
+                                                Dzisiejsza norma:
+                                                <span class="block font-bold text-gray-900 dark:text-white">
+                                                    08:00:00
+                                                </span>
+                                            </div>
+
+                                            <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
+                                                wibest.pl/login </div>
+                                        </div>
+
+                                        <!-- SMS -->
+                                        <div
+                                            class="bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/20 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
+
+                                            <div class="font-semibold text-green-700 dark:text-green-300">
+                                                Koniec pracy
+                                            </div>
+
+                                            <div class="mt-2 text-gray-600 dark:text-gray-300">
+                                                Dzisiejsza norma:
+                                                <span class="block font-bold text-gray-900 dark:text-white">
+                                                    08:04:13
+                                                </span>
+                                            </div>
+
+                                            <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
+                                                wibest.pl/login </div>
+                                        </div>
+
+                                        <!-- SMS -->
+                                        <div
+                                            class="bg-pink-50 dark:bg-pink-500/10 border border-pink-200 dark:border-pink-500/20 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm max-w-[88%] self-start text-sm leading-tight shadow">
+
+                                            <div class="font-semibold text-pink-700 dark:text-pink-300">
+                                                Zaakceptowano wniosek
+                                            </div>
+
+                                            <div class="mt-2 text-gray-700 dark:text-gray-300">
+                                                Zwolnienie lekarskie
+                                                <span class="block font-semibold text-gray-900 dark:text-white">
+                                                    Karol Wiśniewski
+                                                </span>
+
+                                                <span class="text-xs">
+                                                    28.01.2026 – 29.01.2026
+                                                </span>
+                                            </div>
+
+                                            <div class="mt-2 text-[0.75rem] text-blue-600 dark:text-blue-400 underline">
+                                                wibest.pl/login </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- INPUT -->
+                                    <div
+                                        class="p-4 border-t border-gray-200 dark:border-gray-800 flex items-center gap-2 bg-white dark:bg-gray-950">
+
+                                        <div
+                                            class="flex-1 bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-full h-10">
+                                        </div>
+
+                                        <div
+                                            class="w-10 h-10 bg-gray-100 dark:bg-gray-500/20 border border-gray-200 dark:border-gray-500/20 rounded-full flex items-center justify-center text-gray-700 dark:text-gray-300">
+                                            →
+                                        </div>
+                                    </div>
+
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                    <figcaption class="mt-4 text-center text-sm text-gray-600 dark:text-gray-300">
+                        Przykładowe SMS-y o rozpoczęciu nadgodzin, zakończeniu pracy i decyzji w sprawie wniosku.
+                    </figcaption>
+                </figure>
 
                 <!-- CONTENT -->
                 <div class=" relative z-10">
@@ -1684,14 +1617,6 @@
                             01.12.2025 – 07.12.2025
                         </span>
                     </div>
-                    <!--
-                    <div class="flex gap-4">
-                        <button type="button"
-                            class="system-font text-xs min-h-[34px] whitespace-nowrap inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-lg font-semibold text-white dark:text-gray-900 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-gray-300 focus:bg-gray-700 dark:focus:bg-gray-300 active:bg-gray-900 dark:active:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
-                            <i class="fa-solid fa-download mr-2"></i>Pobierz
-                        </button>
-                    </div>
--->
                 </div>
 
                 <!-- TABLE -->
@@ -2185,6 +2110,20 @@
                     </div>
                 </div>
             </div>
+            <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-300">
+                Przykładowa ewidencja zestawia zaplanowane i przepracowane godziny, nadgodziny oraz wnioski.
+            </p>
+            <div class="mt-4 flex flex-wrap justify-center gap-3">
+                <x-button-link-green href="{{ route('module.raporty') }}" aria-label="Dowiedz się więcej o raportach"
+                    class="system-font !min-h-11 justify-center text-center !whitespace-normal">
+                    Dowiedz się więcej
+                </x-button-link-green>
+                <x-button-link-neutral href="{{ asset('module-raporty/ewidencja-przyklad.pdf') }}" download="ewidencja-przyklad.pdf"
+                    class="system-font !min-h-11 justify-center gap-2 text-center !whitespace-normal">
+                    <i class="fa-solid fa-download shrink-0" aria-hidden="true"></i>
+                    Pobierz przykładowy raport PDF
+                </x-button-link-neutral>
+            </div>
         </div>
     </section>
 
@@ -2218,169 +2157,32 @@
 
             </div>
 
-            <!-- MAIN CARD -->
-            <div
-                class="appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-100 outline-none dark:bg-gray-800 dark:text-gray-50 overflow-hidden">
+            @php
+                $start = (object) [
+                    'time' => '2026-05-28 09:59:26',
+                    'location' => (object) ['latitude' => 52.22, 'longitude' => 21.01, 'name' => 'Obiekt demonstracyjny A', 'address' => null],
+                ];
+                $stop = (object) [
+                    'time' => '2026-05-28 18:37:30',
+                    'location' => (object) ['latitude' => 52.23, 'longitude' => 21.02, 'name' => 'Obiekt demonstracyjny B', 'address' => null],
+                ];
+            @endphp
 
-                <!-- HEADER -->
-                <div
-                    class="p-4 lg:p-8 border-b border-gray-200 dark:border-gray-700 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
-                    <div class="flex items-start justify-between gap-4 w-full">
-
-                        <div>
-                            <p class="text-xs uppercase tracking-[0.25em] text-gray-500 dark:text-gray-400 mb-4">
-                                RCP / Ewidencja czasu pracy
-                            </p>
-
-                            <h3 class="text-3xl font-black text-gray-900 dark:text-white leading-tight">
-                                Rejestracja czasu pracy
-                            </h3>
-                        </div>
-
-                        <div
-                            class="shrink-0 hidden sm:flex w-14 h-14 rounded-2xl items-center justify-center bg-gradient-to-br from-green-200 to-emerald-100 dark:from-green-500/20 dark:to-emerald-500/10 text-green-700 dark:text-green-300">
-                            <i class="fa-solid fa-clock text-2xl"></i>
-                        </div>
-
+            <div class="space-y-6 rounded-lg border border-gray-100 bg-white p-4 shadow dark:border-gray-700 dark:bg-gray-800 dark:text-gray-50 lg:p-8">
+                <section class="space-y-6">
+                    <x-RCP.section-heading icon="🎯" subtitle="Opis wykonanej pracy" title="Zadanie" />
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <span class="rounded-full bg-green-300 px-3 py-1 font-semibold text-gray-900">Zaakceptowane</span>
+                        <time datetime="2026-05-29T19:11:56" class="text-gray-500 dark:text-gray-400">29.05.2026 19:11:56</time>
                     </div>
-                </div>
-
-                <!-- CONTENT GRID -->
-                <div class="grid gap-4 p-4">
-                    <div
-                        class="flex flex-col gap-4 w-full h-full appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-50 p-4 outline-none  dark:bg-gray-700 dark:text-gray-50 md:col-span-2 mb-4">
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Zdarzenie
-                            </x-text-cell-label>
-                            <x-status-gray class="text-2xl system-font">
-                                🎯 Zadanie
-                            </x-status-gray>
-                        </x-text-cell>
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Treść
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <div
-                                    class="system-font text-gray-600 dark:text-gray-300 text-2xl tracking-widest hover:text-gray-700 dark:hover:text-gray-300 transition ease-in-out duration-150 gap-2 flex flex-col justify-start items-start text-start">
-                                    Montaż instalacji elektrycznej — hala produkcyjna B
-                                </div>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--Czas w pracy-->
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Kiedy
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <x-text-cell-span class="gap-2 w-full">
-                                    <span
-                                        class="system-font inline-flex  items-center text-blue-300 dark:text-blue-300 font-semibold uppercase tracking-widest transition ease-in-out duration-150">
-                                        📅 01.12.2025 16:44:34
-                                    </span>
-                                </x-text-cell-span>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--Czas w pracy-->
-
+                    <div class="prose max-w-none break-words dark:prose-invert">
+                        <p>Sprawdzenie oświetlenia w obiekcie demonstracyjnym i uzupełnienie protokołu przeglądu.</p>
                     </div>
-                </div>
-                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                </section>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
-                    <div
-                        class="flex flex-col gap-4 appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-50 p-4 outline-none  dark:bg-gray-700 dark:text-gray-50 mb-4">
-                        <!--status-->
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Zdarzenie
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <x-text-cell-span class="gap-2 w-full">
-                                    <x-status-green class="system-font">
-                                        🟢 Start
-                                    </x-status-green>
-                                </x-text-cell-span>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--status-->
-                        <!--Czas w pracy-->
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Kiedy
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <x-text-cell-span class="gap-2 w-full">
-                                    <span
-                                        class="system-font inline-flex  items-center text-blue-300 dark:text-blue-300 font-semibold uppercase tracking-widest transition ease-in-out duration-150">
-                                        📅 01.12.2025 08:13:11
-                                    </span>
-                                </x-text-cell-span>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--Czas w pracy-->
-                        {{-- Lokalizacja --}}
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Lokalizacja
-                            </x-text-cell-label>
-
-                            <div class="w-full mt-3 overflow-hidden rounded-xl">
-                                <iframe id="map_start" title="Lokalizacja rozpoczęcia pracy"
-                                    src="https://maps.google.com/maps?q=50.2649,19.0238&z=13&output=embed" width="100%"
-                                    height="300" style="border: 0; border-radius: 0.5rem;" loading="lazy"
-                                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                            </div>
-                        </x-text-cell>
-                    </div>
-                    <div
-                        class="flex flex-col gap-4 appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-50 p-4 outline-none  dark:bg-gray-700 dark:text-gray-50 mb-4">
-                        <!--status-->
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Zdarzenie
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <x-text-cell-span class="gap-2 w-full">
-                                    <x-status-red class="system-font">
-                                        🔴 Stop
-                                    </x-status-red>
-                                </x-text-cell-span>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--status-->
-                        <!--Czas w pracy-->
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Kiedy
-                            </x-text-cell-label>
-                            <x-text-cell-value>
-                                <x-text-cell-span class="gap-2 w-full">
-                                    <span
-                                        class="system-font inline-flex  items-center text-blue-300 dark:text-blue-300 font-semibold uppercase tracking-widest transition ease-in-out duration-150">
-                                        📅 01.12.2025 16:45:20
-                                    </span>
-                                </x-text-cell-span>
-                            </x-text-cell-value>
-                        </x-text-cell>
-                        <!--Czas w pracy-->
-                        {{-- Lokalizacja --}}
-                        <x-text-cell>
-                            <x-text-cell-label class="system-font">
-                                Lokalizacja
-                            </x-text-cell-label>
-
-                            <div class="w-full mt-3 overflow-hidden rounded-xl">
-                                <iframe id="map_stop" title="Lokalizacja zakończenia pracy"
-                                    src="https://maps.google.com/maps?q=50.2945,18.6714&z=13&output=embed" width="100%"
-                                    height="300" style="border: 0; border-radius: 0.5rem;" loading="lazy"
-                                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                            </div>
-                        </x-text-cell>
-                    </div>
+                <div class="grid gap-6 border-t border-gray-100 pt-6 dark:border-gray-700 lg:grid-cols-2">
+                    <x-RCP.event-preview :event="$start" label="START" :flat="true" />
+                    <x-RCP.event-preview :event="$stop" label="STOP" :flat="true" />
                 </div>
             </div>
         </div>
@@ -2406,194 +2208,30 @@
                     Wszystko co musisz wiedzieć o RCP, raportach, GPS i automatyzacji czasu pracy.
                 </p>
             </div>
-            <!-- ACCORDION -->
-            <div class="max-w-3xl mx-auto space-y-4">
-                <!-- ITEM -->
-                <div
-                    class="faq-card appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-100 outline-none dark:bg-gray-800 dark:text-gray-50 overflow-hidden">
-                    <button
-                        class="faq-toggle w-full flex items-center justify-between p-4 lg:p-8 text-left focus:outline-none">
-                        <span class="font-semibold text-gray-900 dark:text-white">Czym jest WIBEST?</span>
-                        <span
-                            class="toggle-icon transform transition-transform duration-500 text-xl text-green-300">+</span>
-                    </button>
-                    <div
-                        class="border-gray-200 dark:border-gray-700 faq-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out bg-white dark:bg-gray-800">
-                        <div class="p-4 lg:p-8 text-gray-600 dark:text-gray-400 text-sm leading-7">
-                            WIBEST to internetowy program do ewidencji i rejestracji czasu pracy pracowników. System RCP
-                            pozwala rejestrować rozpoczęcie i zakończenie pracy, kontrolować nadgodziny, obsługiwać
-                            wnioski pracownicze, planować czas pracy oraz generować raporty.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ITEM 2 -->
-                <div
-                    class="faq-card appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-100 outline-none dark:bg-gray-800 dark:text-gray-50 overflow-hidden">
-                    <button
-                        class="faq-toggle w-full flex items-center justify-between p-4 lg:p-8 text-left focus:outline-none">
-                        <span class="font-semibold text-gray-900 dark:text-white">Ile kosztuje WIBEST?</span>
-                        <span
-                            class="toggle-icon transform transition-transform duration-500 text-xl text-green-300">+</span>
-                    </button>
-                    <div
-                        class="border-gray-200 dark:border-gray-700 faq-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out bg-white dark:bg-gray-800">
-                        <div class="p-4 lg:p-8 text-gray-600 dark:text-gray-400 text-sm leading-7">
-                            WIBEST oferuje prosty model rozliczenia zależny od liczby użytkowników. Firma może korzystać
-                            z systemu bez konieczności kupowania drogiej infrastruktury czy instalowania programu na
-                            komputerach pracowników. Aktualny cennik oraz dostępne warunki korzystania z WIBEST
-                            znajdziesz w zakładce O nas.
-                        </div>
-                    </div>
-                </div>
-                <!-- ITEM 3 -->
-                <div
-                    class="faq-card appearance-none rounded-lg shadow border border-gray-100 dark:border-gray-700 bg-gray-100 outline-none dark:bg-gray-800 dark:text-gray-50 overflow-hidden">
-                    <button
-                        class="faq-toggle w-full flex items-center justify-between p-4 lg:p-8 text-left focus:outline-none">
-                        <span class="font-semibold text-gray-900 dark:text-white">Dla jakich firm przeznaczony jest
-                            WIBEST?</span>
-                        <span
-                            class="toggle-icon transform transition-transform duration-500 text-xl text-green-300">+</span>
-                    </button>
-                    <div
-                        class="border-gray-200 dark:border-gray-700 faq-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out bg-white dark:bg-gray-800">
-                        <div class="p-4 lg:p-8 text-gray-600 dark:text-gray-400 text-sm leading-7">
-                            WIBEST jest przeznaczony przede wszystkim dla małych i średnich firm, które chcą sprawnie
-                            prowadzić ewidencję czasu pracy pracowników. System sprawdzi się między innymi w firmach
-                            budowlanych, usługowych, geodezyjnych oraz wszędzie tam, gdzie potrzebna jest wygodna
-                            rejestracja czasu pracy, nadgodzin i nieobecności.
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-public-faq-accordion>
+                <x-public-faq-card id="welcome-faq-answer-1" question="Czym jest WIBEST?">
+                    WIBEST to internetowy program do ewidencji i rejestracji czasu pracy pracowników. System RCP
+                    pozwala rejestrować rozpoczęcie i zakończenie pracy, kontrolować nadgodziny, obsługiwać
+                    wnioski pracownicze, planować czas pracy oraz generować raporty.
+                </x-public-faq-card>
+                <x-public-faq-card id="welcome-faq-answer-2" question="Ile kosztuje WIBEST?">
+                    WIBEST oferuje prosty model rozliczenia zależny od liczby użytkowników. Firma może korzystać
+                    z systemu bez konieczności kupowania drogiej infrastruktury czy instalowania programu na
+                    komputerach pracowników. Aktualny cennik oraz dostępne warunki korzystania z WIBEST
+                    znajdziesz na stronie <a href="{{ route('pricing') }}" class="underline">Cennik</a>.
+                </x-public-faq-card>
+                <x-public-faq-card id="welcome-faq-answer-3" question="Dla jakich firm przeznaczony jest WIBEST?">
+                    WIBEST jest przeznaczony przede wszystkim dla małych i średnich firm, które chcą sprawnie
+                    prowadzić ewidencję czasu pracy pracowników. System sprawdzi się między innymi w firmach
+                    budowlanych, usługowych, geodezyjnych oraz wszędzie tam, gdzie potrzebna jest wygodna
+                    rejestracja czasu pracy, nadgodzin i nieobecności.
+                </x-public-faq-card>
+            </x-public-faq-accordion>
         </div>
-
-        <script>
-            document.querySelectorAll('.faq-toggle').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const parent = btn.parentElement;
-                    const content = btn.nextElementSibling;
-                    const icon = btn.querySelector('.toggle-icon');
-                    content.classList.add('border-t');
-
-                    // Zamykanie innych kart
-                    document.querySelectorAll('.faq-content').forEach(el => {
-                        if (el !== content) {
-                            el.style.maxHeight = null;
-                            el.classList.remove('border-t');
-                            el.previousElementSibling.querySelector('.toggle-icon').style.transform = 'rotate(0deg)';
-                        }
-                    });
-
-                    // Toggle aktywnej karty
-                    if (content.style.maxHeight) {
-                        content.style.maxHeight = null;
-                        content.classList.remove('border-t');
-                        icon.style.transform = 'rotate(0deg)';
-                    } else {
-                        content.style.maxHeight = content.scrollHeight + "px";
-                        icon.style.transform = 'rotate(45deg)';
-                    }
-                });
-            });
-        </script>
     </section>
-    <!-- ========== FOOTER ========== -->
-    <div class="bg-gray-100 dark:bg-gray-800 mt-8 lg:mt-24">
-        <footer class="mt-auto w-full max-w-[85rem] py-12 px-8 mx-auto">
-            <!-- Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 mb-8">
-                <div class="col-span-1 sm:col-span-2 lg:col-span-1 text-center sm:text-start">
-                    <h2 class="text-3xl" style='font-family: "Raleway", sans-serif;'>Karol Wiśniewski <a
-                            href="wibest.pl" style='font-family: "Raleway", sans-serif;'
-                            class="text-green-300 hover:text-green-400 transition-colors duration-500">WIBEST</a></h2>
-                    <p class="mt-4 text-xs sm:text-sm text-muted-foreground-2 text-gray-500 text-sm dark:text-gray-400">
-                        &copy; {{ date('Y') }} Wszelkie prawa zastrzeżone.
-                    </p>
-                </div>
-                <!-- End Col -->
+    <x-public-footer class="mt-8 lg:mt-24" />
 
-                <div class="col-span-1 lg:col-span-2 text-center sm:text-end">
-                    <h4 class="text-xs font-semibold text-foreground uppercase text-green-300">Firma</h4>
-
-                    <div class="mt-4 grid space-y-4 text-sm">
-                        <p><a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('about') }}">O nas</a></p>
-                        <p><a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('blog') }}">Blog</a></p>
-                        <p><a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('contact') }}">Kontakt</a></p>
-                    </div>
-
-                </div>
-                <!-- End Col -->
-
-                <!-- End Col -->
-
-                <div class="col-span-1 text-center sm:text-end">
-                    <h4 class="text-xs font-semibold text-foreground uppercase text-green-300">Moduły</h4>
-
-                    <div class="mt-4 grid space-y-4 text-sm">
-                        <p>
-                            <a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('function') }}#rcp">
-                                Rejestracja czasu pracy
-                            </a>
-                        </p>
-                        <p>
-                            <a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('function') }}#e-wnioski">
-                                Elektroniczne wnioski
-                            </a>
-                        </p>
-                        <p>
-                            <a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('function') }}#planowanie">
-                                Planing godzin pracy
-                            </a>
-                        </p>
-
-                        <p>
-                            <a class="inline-flex gap-x-2 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('function') }}#raporty">
-                                Raporty
-                            </a>
-                        </p>
-                    </div>
-                </div>
-                <!-- End Col -->
-            </div>
-            <!-- End Grid -->
-
-            <div class="pt-4 mt-4 border-t border-line-2 border-gray-500 dark:border-gray-400">
-                <div class="sm:flex sm:justify-between sm:items-center">
-                    <div class="flex flex-wrap items-center gap-4">
-                        <div class="text-sm mx-auto sm:mx-0 flex flex-col sm:flex-row sm:space-x-4">
-                            <a class="inline-flex gap-x-2 text-center justify-center sm:justify-start py-2 sm:py-8 text-gray-500 text-sm dark:text-gray-400 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('blog') }}/regulamin">Regulamin</a>
-                            <a class="inline-flex gap-x-2 text-center justify-center sm:justify-start py-2 sm:py-8 text-gray-500 text-sm dark:text-gray-400 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('blog') }}/polityka-prywatnosci">Polityka prywatności</a>
-                            <a class="inline-flex gap-x-2 text-center justify-center sm:justify-start py-2 sm:py-8 text-gray-500 text-sm dark:text-gray-400 text-muted-foreground-2 hover:text-foreground focus:outline-hidden focus:text-foreground"
-                                href="{{ route('blog') }}/polityka-cookies">Polityka cookies</a>
-                        </div>
-                    </div>
-
-                    <!-- End Col -->
-                </div>
-            </div>
-        </footer>
-    </div>
-
-    <!-- ========== END FOOTER ========== -->
-    <!-- Footer -->
-
-    <script>
-        const toggle = document.getElementById('theme-toggle');
-        toggle.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-        });
-    </script>
+    @livewireScripts
 </body>
 
 </html>

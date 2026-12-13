@@ -1,13 +1,20 @@
-@props(['leave'])
-<li>
-    <div class="h-full inline-flex items-center justify-between w-full p-4 text-gray-500 bg-white border-2 border-gray-200 rounded-lg hover:text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+@props(['leave', 'showDetails' => true])
+<li data-leave-record class="group">
+    <div class="h-full inline-flex items-center justify-between w-full p-4 text-gray-500 bg-white border-2 border-gray-200 rounded-lg hover:text-gray-600 hover:bg-gray-100 focus-within:bg-gray-100 transition-colors dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus-within:bg-gray-700">
         <div class="flex flex-col w-full gap-4">
             <div class="flex justify-between w-full">
                 <div class="flex justify-start items-center w-full justify-start">
+                    @isset($status)
+                        {{ $status }}
+                    @else
                     <x-leave-status class="status_{{$leave->id}}">
                         {{$leave->status}}
                     </x-leave-status>
+                    @endisset
                 </div>
+                @if($showDetails)
+                    <x-leave.details-trigger :leave="$leave" :with-label="true" />
+                @endif
             </div>
             <div class="flex justify-between w-full">
                 <div class="flex justify-start items-center w-full justify-start text-xs">
@@ -65,6 +72,9 @@
                 <x-user-name :user="$leave->manager" />
             </div>
             <div class="flex space-x-4">
+                @isset($actions)
+                    {{ $actions }}
+                @else
                 @if($leave->is_used == false)
                 <x-button-link-blue href="{{route('leave.single.edit', $leave)}}" class="min-h-[38px]">
                     <i class="fa-solid fa-pen-to-square"></i>
@@ -77,7 +87,11 @@
                 </x-button-link-red>
                 @endif
                 @endif
+                @endisset
             </div>
         </div>
     </div>
+    @if($showDetails)
+        <template data-leave-details><x-leave.details-content :leave="$leave" /></template>
+    @endif
 </li>

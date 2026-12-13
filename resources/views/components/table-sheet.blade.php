@@ -6,8 +6,10 @@
 'checkBox' => true,
 'radio' => false,
 'attendance' => false,
+'embedded' => false,
 ])
-<div id="max-h-js" class="overflow-auto {{ $attendance ? '' : 'rounded-lg' }}">
+<div @unless($embedded) id="max-h-js" @endunless class="{{ $embedded ? '' : 'overflow-auto' }} {{ $attendance ? '' : 'rounded-lg' }}">
+    @unless($embedded)
         <script>
         function updateMaxHeight() {
             var $elem = $('#max-h-js');
@@ -36,7 +38,8 @@
         // Aktualizacja przy scrollowaniu
         $(window).on('scroll', updateMaxHeight);
     </script>
-    <table id="table" class="w-full text-sm text-left text-gray-500 dark:text-gray-400 {{ $attendance ? 'border-separate border-spacing-0 [&_thead]:bg-transparent [&_thead_th]:border-b-[12px] [&_thead_th]:border-transparent [&_thead_th]:bg-clip-padding [&_thead_th]:bg-gray-50 [&_thead_th]:py-4 [&_thead_th]:dark:bg-gray-700' : '' }}">
+    @endunless
+    <table @unless($embedded) id="table" @endunless {{ $attributes->class(['w-full text-sm text-left text-gray-500 dark:text-gray-400', 'border-separate border-spacing-0 [&_thead]:bg-transparent [&_thead_th]:border-b-[12px] [&_thead_th]:border-transparent [&_thead_th]:bg-clip-padding [&_thead_th]:bg-gray-50 [&_thead_th]:py-4 [&_thead_th]:dark:bg-gray-700' => $attendance])->except('showMobile') }}>
         <thead class="sticky top-0 z-40 text-xs text-gray-700 uppercase dark:text-gray-300 {{ $attendance ? '' : 'bg-gray-50 dark:bg-gray-700' }}">
             <tr>
                 @if($checkBox)
@@ -51,7 +54,7 @@
                 @endif
                 @endif
                 @foreach ($headers as $header)
-                @if($header == 'Nazwa')
+                @if(in_array($header, ['Nazwa', 'Pracownik']))
                 @if($checkBox)
                 <th scope="col" class="px-2 py-2 text-start sticky md:left-8 md:z-40 bg-gray-50 dark:bg-gray-700 min-w-[200px] {{ $attendance ? 'min-w-[280px] rounded-tl-2xl ' . (($checkBox && in_array($role, ['admin', 'właściciel'])) ? 'md:rounded-tl-none' : '') : '' }}">{{ $header }}</th>
                 @else
@@ -66,7 +69,7 @@
             </tr>
         </thead>
 
-        <tbody id="body">
+        <tbody @unless($embedded) id="body" @endunless>
             @if ($items->isEmpty())
             <tr class="bg-white dark:bg-gray-800">
                 <td colspan="999" class="px-2 py-2">

@@ -28,7 +28,7 @@
     @if($role === 'admin' || $role === 'właściciel')
         <td class="px-3 py-4 align-middle"><x-flex-center><input type="checkbox" data-id="{{ $work_session->id }}" aria-label="Zaznacz sesję {{ $work_session->id }}" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"></x-flex-center></td>
     @endif
-    <td class="px-5 py-4">@if($user)<x-team-user-identity :user="$user" />@else<span>Usunięty pracownik</span>@endif</td>
+    <td class="min-w-[18rem] px-5 py-4">@if($user)<x-team-user-identity :user="$user" :nowrap="true" />@else<span>Usunięty pracownik</span>@endif</td>
     <td class="px-5 py-4"><x-RCP.work-session-status :work_session="$work_session" class="text-xs !font-medium" /></td>
     <td class="px-5 py-4"><div class="flex justify-center gap-1">
         @if($work_session->eventStart?->location_id)<x-status-green title="Lokalizacja START"><i class="fa-solid fa-location-dot mx-1" aria-hidden="true"></i><span class="sr-only">START</span></x-status-green>@endif

@@ -321,6 +321,7 @@ class RCPController extends Controller
      */
     public function show(Request $request, WorkSession $work_session): \Illuminate\View\View
     {
+        $work_session->loadMissing(['user', 'created_user', 'eventStart.location', 'eventStop.location', 'task']);
         $this->filterDateService->initFilterDateIfNotExist($request);
         $task = null;
         try {
@@ -330,43 +331,46 @@ class RCPController extends Controller
 
         $workSessionRepository = new WorkSessionRepository();
         $under = '';
+        $extra = '';
         $user = $work_session->user;
 
-        $totalDayUnder = $workSessionRepository->getTotalOfDayUnder($work_session->user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
-        if ($totalDayUnder != 0) {
-            $under = 'under';
-        }
-        //liczenie nadgodzin i zadań w rekordzie
-        $totalDayExtra = $workSessionRepository->getTotalOfDayExtra($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
-        $extra = '';
-        if ($user->overtime) {
-            if ($totalDayExtra > ($user->overtime_threshold * 60)) {
-                if ($user->overtime_task) {
-                    if ($user->overtime_accept) {
-                        $totalDayExtraWithTaskAccepted = $workSessionRepository->getTotalOfDayExtraWithTaskAccepted($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
-                        if ($totalDayExtraWithTaskAccepted == 0) {
-                            $extra = 'extra';
+        if ($work_session->eventStart && $user->exists) {
+            $totalDayUnder = $workSessionRepository->getTotalOfDayUnder($work_session->user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
+            if ($totalDayUnder != 0) {
+                $under = 'under';
+            }
+            //liczenie nadgodzin i zadań w rekordzie
+            $totalDayExtra = $workSessionRepository->getTotalOfDayExtra($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
+            $extra = '';
+            if ($user->overtime) {
+                if ($totalDayExtra > ($user->overtime_threshold * 60)) {
+                    if ($user->overtime_task) {
+                        if ($user->overtime_accept) {
+                            $totalDayExtraWithTaskAccepted = $workSessionRepository->getTotalOfDayExtraWithTaskAccepted($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
+                            if ($totalDayExtraWithTaskAccepted == 0) {
+                                $extra = 'extra';
+                            } else {
+                                $extra = 'task';
+                            }
                         } else {
-                            $extra = 'task';
+                            $totalDayExtraWithTask = $workSessionRepository->getTotalOfDayExtraWithTask($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
+                            if ($totalDayExtraWithTask == 0) {
+                                $extra = 'extra';
+                            } else {
+                                $extra = 'task';
+                            }
                         }
                     } else {
-                        $totalDayExtraWithTask = $workSessionRepository->getTotalOfDayExtraWithTask($user->id, Carbon::parse($work_session->eventStart->time)->format('d.m.y'));
-                        if ($totalDayExtraWithTask == 0) {
-                            $extra = 'extra';
-                        } else {
-                            $extra = 'task';
-                        }
+                        $user->time_in_work_extra += $totalDayExtra;
+                        $extra = 'extra';
                     }
                 } else {
-                    $user->time_in_work_extra += $totalDayExtra;
-                    $extra = 'extra';
+                    $totalDayExtra = 0;
+                    $extra = '';
                 }
-            } else {
-                $totalDayExtra = 0;
-                $extra = '';
             }
-        }
 
+        }
         $startDate = $this->filterDateService->getStartDateDateFilter($request);
         $endDate = $this->filterDateService->getEndDateDateFilter($request);
         $countEvents = $this->eventRepository->getEventsTasksForCurrentUserCount($startDate, $endDate);

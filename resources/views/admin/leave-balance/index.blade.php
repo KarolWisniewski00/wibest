@@ -28,7 +28,7 @@
             <x-container-content>
 
                 <!--PC VIEW-->
-                <x-table-sheet :headers="['Nazwa', 'Rok', 'Bazowy', 'Zaległy', 'Wykorzystane', 'Pozostało', 'Edycja']"
+                <x-table-sheet :headers="['Pracownik', 'Rok', 'Bazowy', 'Zaległy', 'Wykorzystane', 'Pozostało', 'Edycja']"
                     :items="$leaveBalances" :checkBox="false" :showMobile="true"
                     emptyMessage="Brak użytkowników do wyświetlenia.">
                     @foreach($leaveBalances as $leave)

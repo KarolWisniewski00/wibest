@@ -5,8 +5,12 @@ namespace App\Repositories;
 use App\Models\Leave;
 use App\Models\PlannedLeave;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class LeaveRepository
 {
@@ -18,6 +22,7 @@ class LeaveRepository
 
         return $this->getForLoggedUserPaginated($perPage, $startDate, $endDate);
     }
+
     public function getForLoggedUserPaginated(int $perPage, ?string $startDate = null, ?string $endDate = null)
     {
         $query = Leave::where('user_id', Auth::id());
@@ -47,11 +52,10 @@ class LeaveRepository
 
         return $query->orderBy('start_date', 'desc')->paginate($perPage);
     }
+
     /**
      * Zwraca liczbę wniosków dla użytkownika w zakresie dat.
      *
-     * @param string|null $startDate
-     * @param string|null $endDate
      * @return int
      */
     public function countByUserId(?string $startDate = null, ?string $endDate = null)
@@ -68,17 +72,15 @@ class LeaveRepository
 
         return $query->count();
     }
+
     /**
      * Zwraca paginowane wnioski dla użytkownika w zakresie dat.
      *
-     * @param int $perPage
-     * @param string|null $startDate
-     * @param string|null $endDate
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function paginateByUserId(int $perPage, ?string $startDate = null, ?string $endDate = null)
     {
-        $query = Leave::with('manager')->where('user_id', Auth::id())->with('user');
+        $query = Leave::with(['manager', 'activities.causer'])->where('user_id', Auth::id())->with('user');
         if ($startDate) {
             $query->whereDate('start_date', '>=', Carbon::parse($startDate));
         }
@@ -86,29 +88,29 @@ class LeaveRepository
         if ($endDate) {
             $query->whereDate('start_date', '<=', Carbon::parse($endDate));
         }
+        $this->applyStatusFilter($query);
+
         return $query->orderBy('start_date', 'desc')->paginate($perPage);
     }
+
     /**
      * Zwraca paginowane wnioski dla menadżera w zakresie dat.
      *
-     * @param int $perPage
-     * @param string|null $startDate
-     * @param string|null $endDate
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function paginateByManagerId(int $perPage, ?string $startDate = null, ?string $endDate = null)
     {
         if (Auth::user()->role == 'admin' || Auth::user()->role == 'właściciel') {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('company_id', Auth::user()->company_id);
         } elseif (Auth::user()->role == 'menedżer') {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('company_id', Auth::user()->company_id)
                 ->whereHas('user', function ($q) {
                     $q->where('supervisor_id', Auth::user()->supervisor_id);
                 });
         } else {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('manager_id', Auth::id());
         }
         if ($startDate) {
@@ -118,39 +120,46 @@ class LeaveRepository
         if ($endDate) {
             $query->whereDate('start_date', '<=', Carbon::parse($endDate));
         }
+        $this->applyStatusFilter($query);
+
         return $query->orderBy('start_date', 'desc')->paginate($perPage);
     }
+
     /**
      * Zwraca pierwsze kilka wniosków dla menadżera.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getMainByManagerId()
     {
-        $query = Leave::with('user')->where('manager_id', Auth::id())->where('status', 'oczekujące');
+        $query = Leave::with(['user', 'manager', 'activities.causer'])->where('manager_id', Auth::id())->where('status', 'oczekujące');
+
         return $query->orderBy('start_date', 'desc')->take(5)->get();
     }
+
     /**
      * Zwraca pierwsze kilka wniosków dla użytkownika.
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return Collection
      */
     public function getMainByUserId()
     {
-        $query = Leave::with('user')->where('user_id', Auth::id())->where('status', 'oczekujące');
+        $query = Leave::with(['user', 'manager', 'activities.causer'])->where('user_id', Auth::id())->where('status', 'oczekujące');
+
         return $query->orderBy('start_date', 'desc')->take(5)->get();
     }
+
     /**
      * Zwraca wnioski dla użytkownika w zakresie dat.
      *
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getByUserId(?string $startDate = null, ?string $endDate = null, ?string $user_id = null, $request = null)
     {
         if (is_null($user_id)) {
             $user_id = Auth::id();
         }
-        $query = Leave::with('manager')->where('user_id', $user_id);
+        $query = Leave::with(['manager', 'activities.causer'])->where('user_id', $user_id);
         if ($startDate) {
             $query->whereDate('start_date', '>=', Carbon::parse($startDate));
         }
@@ -164,18 +173,21 @@ class LeaveRepository
 
             // Użycie whereHas do filtrowania na podstawie kolumny w powiązanym modelu (User)
             $query->whereHas('manager', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
+                $q->where('name', 'like', '%'.$search.'%');
             });
         }
+        $this->applyStatusFilter($query);
+
         return $query->orderBy('start_date', 'desc')->get();
     }
+
     public function getByUserIdWithCutMonth(?string $startDate = null, ?string $endDate = null, ?string $user_id = null)
     {
         if (is_null($user_id)) {
             $user_id = Auth::id();
         }
 
-        $query = Leave::with('manager')
+        $query = Leave::with(['manager', 'activities.causer'])
             ->where('user_id', $user_id)
             ->whereIn('status', ['zaakceptowane', 'zrealizowane']);
 
@@ -193,24 +205,25 @@ class LeaveRepository
 
         return $query->orderBy('start_date', 'desc')->get();
     }
+
     /**
      * Zwraca wnioski do rozpatrzenia dla użytkownika w zakresie dat.
      *
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     * @return LengthAwarePaginator
      */
     public function getByManagerId(?string $startDate = null, ?string $endDate = null, $request = null)
     {
         if (Auth::user()->role == 'admin' || Auth::user()->role == 'właściciel') {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('company_id', Auth::user()->company_id);
         } elseif (Auth::user()->role == 'menedżer') {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('company_id', Auth::user()->company_id)
                 ->whereHas('user', function ($q) {
                     $q->where('supervisor_id', Auth::user()->supervisor_id);
                 });
         } else {
-            $query = Leave::with('user')
+            $query = Leave::with(['user', 'manager', 'activities.causer'])
                 ->where('manager_id', Auth::id());
         }
         if ($startDate) {
@@ -226,11 +239,29 @@ class LeaveRepository
 
             // Użycie whereHas do filtrowania na podstawie kolumny w powiązanym modelu (User)
             $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
+                $q->where('name', 'like', '%'.$search.'%');
             });
         }
+        $this->applyStatusFilter($query);
+
         return $query->orderBy('start_date', 'desc')->get();
     }
+
+    private function applyStatusFilter(Builder $query): void
+    {
+        $request = request();
+        if (! $request->routeIs('leave.single.*', 'leave.pending.*', 'api.v1.leave.single.*', 'api.v1.leave.pending.*')) {
+            return;
+        }
+        $key = $request->routeIs('leave.single.*', 'api.v1.leave.single.*') ? 'leave' : 'pending';
+        $allowed = ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane'];
+        if ($request->boolean('status_filter')) {
+            $validated = $request->validate(['leave_statuses' => 'sometimes|array', 'leave_statuses.*' => ['string', Rule::in($allowed)]]);
+            session()->put('leave_statuses.'.$key, $validated['leave_statuses'] ?? []);
+        }
+        $query->whereIn('status', session('leave_statuses.'.$key, $allowed));
+    }
+
     private function isAdmin(): bool
     {
         $user = User::where('id', auth()->id())->first();
@@ -243,16 +274,20 @@ class LeaveRepository
                 return false;
             }
         }
+
         return false;
     }
+
     public function hasPlannedLeaveToday(int $userId, string $date): bool
     {
         $formattedDate = Carbon::createFromFormat('d.m.y', $date)->format('Y-m-d');
+
         return PlannedLeave::where('user_id', $userId)
             ->whereDate('start_date', '<=', $formattedDate)
             ->whereDate('end_date', '>=', $formattedDate)
             ->exists();
     }
+
     public function getPlannedByUserIdAndFormattedDate($userId, $formattedDate)
     {
         return PlannedLeave::where('user_id', $userId)
@@ -260,6 +295,7 @@ class LeaveRepository
             ->whereDate('end_date', '>=', $formattedDate)
             ->first();
     }
+
     public function getLeaveById(Leave $leave)
     {
         return Leave::where('id', $leave->id)

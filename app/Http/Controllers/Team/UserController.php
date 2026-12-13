@@ -64,6 +64,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         $companyId = $this->companyRepository->getCompanyId();
+        abort_unless((int) $user->company_id === (int) $companyId, 403);
         $invitations = $this->invitationRepository->getByCompanyId($companyId);
         //Wykorzystane wnioski
         $yearStart = Carbon::now()->startOfYear();

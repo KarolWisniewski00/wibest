@@ -58,84 +58,12 @@
             </div>
         </div>
     </div>
-    <!-- Start i Stop -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="">
-            <!-- START -->
-            <input
-                name="start_time"
-                wire:model="state.start_time"
-                type="hidden"
-                class="" />
-            <livewire:calendar-from-to-auto
-                type="first"
-                :startDate="$this->getState()['start_time'] ?? null"
-                :endDate="$this->getState()['end_time'] ?? null"
-                :currentMonth="session('first')"
-                work_session="true"
-                userId="{{ 
-                    // Sprawdź, czy klucz istnieje I czy tablica ma dokładnie 1 element
-                    (
-                        array_key_exists('user_ids', $this->getState()) 
-                        && count($this->getState()['user_ids']) === 1
-                    )
-                    // Jeśli warunek jest spełniony (klucz istnieje ORAZ jest dokładnie 1 użytkownik)
-                    ? head($this->getState()['user_ids']) 
-                    // W przeciwnym razie (klucz nie istnieje LUB jest 0 LUB jest >1 użytkowników)
-                    : auth()->user()->id 
-                }}"
-                multi="{{ 
-                    // Sprawdź, czy klucz istnieje I czy tablica ma dokładnie 1 element
-                    (
-                        array_key_exists('user_ids', $this->getState()) 
-                        && count($this->getState()['user_ids']) === 1
-                    )
-                    // Jeśli warunek jest spełniony (klucz istnieje ORAZ jest dokładnie 1 użytkownik)
-                    ? false 
-                    // W przeciwnym razie (klucz nie istnieje LUB jest 0 LUB jest >1 użytkowników)
-                    : true 
-                }}"
-                :key="time()" />
-        </div>
-
-        <!-- STOP -->
-        <div class="">
-            <input
-                type="hidden"
-                wire:model="state.end_time"
-                name="end_time"
-                class="">
-            <livewire:calendar-from-to-auto
-                type="second"
-                :startDate="$this->getState()['start_time'] ?? null"
-                :endDate="$this->getState()['end_time'] ?? null"
-                :currentMonth="session('second')"
-                work_session="true"
-                userId="{{ 
-                    // Sprawdź, czy klucz istnieje I czy tablica ma dokładnie 1 element
-                    (
-                        array_key_exists('user_ids', $this->getState()) 
-                        && count($this->getState()['user_ids']) === 1
-                    )
-                    // Jeśli warunek jest spełniony (klucz istnieje ORAZ jest dokładnie 1 użytkownik)
-                    ? head($this->getState()['user_ids']) 
-                    // W przeciwnym razie (klucz nie istnieje LUB jest 0 LUB jest >1 użytkowników)
-                    : auth()->user()->id 
-                }}"
-                multi="{{ 
-                    // Sprawdź, czy klucz istnieje I czy tablica ma dokładnie 1 element
-                    (
-                        array_key_exists('user_ids', $this->getState()) 
-                        && count($this->getState()['user_ids']) === 1
-                    )
-                    // Jeśli warunek jest spełniony (klucz istnieje ORAZ jest dokładnie 1 użytkownik)
-                    ? false 
-                    // W przeciwnym razie (klucz nie istnieje LUB jest 0 LUB jest >1 użytkowników)
-                    : true 
-                }}"
-                :key="time()" />
-        </div>
-    </div>
+    @include('livewire.partials.range-date-panel', [
+        'rangeContext' => 'rcp',
+        'rangeSubtitle' => 'RCP',
+        'rangeMulti' => count($this->getState()['user_ids'] ?? []) !== 1,
+        'rangeUserId' => count($this->getState()['user_ids'] ?? []) === 1 ? head($this->getState()['user_ids']) : auth()->id(),
+    ])
     <div class="grid grid-cols-1 gap-4">
         <div>
             <x-label-form for="holiday" value="🎌 Wybierz czy uwzględniać święta ustawowo wolne" />

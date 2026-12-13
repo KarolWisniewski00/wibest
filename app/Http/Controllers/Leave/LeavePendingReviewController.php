@@ -113,6 +113,9 @@ class LeavePendingReviewController extends Controller
      */
     public function accept(Leave $leave): \Illuminate\Http\RedirectResponse
     {
+        $this->authorize('approve', $leave);
+        abort_if($leave->is_used, 422);
+        abort_unless(in_array($leave->status, ['odblokowane', 'oczekujące', 'odrzucone', 'anulowane']), 422);
         $startDate = Carbon::parse($leave->start_date)->startOfDay();
         $endDate   = Carbon::parse($leave->end_date)->endOfDay();
 
@@ -310,6 +313,9 @@ wibest.pl/login';
      */
     public function reject(Leave $leave): \Illuminate\Http\RedirectResponse
     {
+        $this->authorize('approve', $leave);
+        abort_if($leave->is_used, 422);
+        abort_unless(in_array($leave->status, ['odblokowane', 'oczekujące', 'zaakceptowane']), 422);
         $leave->status = 'odrzucone';
         $leave->save();
 
@@ -424,6 +430,9 @@ wibest.pl/login';
      */
     public function cancel(Leave $leave): \Illuminate\Http\RedirectResponse
     {
+        $this->authorize('update', $leave);
+        abort_if($leave->is_used, 422);
+        abort_unless(in_array($leave->status, ['oczekujące', 'zaakceptowane']), 422);
         $leave->status = 'anulowane';
         $leave->save();
 
@@ -550,6 +559,8 @@ wibest.pl/login';
      */
     public function edit(Leave $leave, Request $request): \Illuminate\View\View
     {
+        $this->authorize('update', $leave);
+        abort_if($leave->is_used, 422);
         $this->filterDateService->initFilterDateIfNotExist($request);
         $leave = $this->leaveService->getLeaveById($leave);
         $leavePending = $this->leaveService->countByUserId($request);
@@ -634,6 +645,8 @@ wibest.pl/login';
      */
     public function delete(Leave $leave)
     {
+        $this->authorize('delete', $leave);
+        abort_if($leave->is_used, 422);
         if ($leave->delete()) {
             return redirect()->route('leave.pending.index')->with('success', 'Operacja się powiodła.');
         }
@@ -641,6 +654,8 @@ wibest.pl/login';
     }
     public function toggle(Leave $leave)
     {
+        $this->authorize('approve', $leave);
+        abort_unless(in_array($leave->status, ['zaakceptowane', 'zrealizowane']), 422);
         $year = Carbon::parse($leave->start_date)->year;
         $balance = LeaveBalance::where('user_id', $leave->user_id)
             ->where('year', $year)

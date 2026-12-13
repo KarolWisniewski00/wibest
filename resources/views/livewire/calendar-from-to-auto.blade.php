@@ -1,4 +1,7 @@
 <div class="mb-4 @if($type == 'second') hidden lg:block @endif">
+    @if($immediateRange)
+        @include('livewire.partials.leave-range-month')
+    @else
 
     @if($type == 'first')
     <x-label-form for="datepicker" value="📅 Zakres dat od" />
@@ -8,6 +11,7 @@
     @endif
     <div class="relative mb-4 border-gray-300 @if($type == 'second') flex lg:hidden @endif">
         <input
+            @if($immediateRange) x-bind:value="format(@js($type) === 'first' ? start : end)" @endif
             value="@if($type == 'first')@if($startDate){{\Carbon\Carbon::createFromFormat('Y-m-d', $startDate)->format('d.m.Y')}}@endif @else @if($endDate){{\Carbon\Carbon::createFromFormat('Y-m-d', $endDate)->format('d.m.Y')}}@endif @endif"
             type="text"
             id="start"
@@ -25,6 +29,7 @@
     @endif
     <div class="relative mb-4 border-gray-300 @if($type == 'first') flex @if($calendar != 'single') lg:hidden @endif @endif ">
         <input
+            @if($immediateRange) x-bind:value="format(end)" @endif
             value="@if($endDate){{\Carbon\Carbon::createFromFormat('Y-m-d', $endDate)->format('d.m.Y')}} @endif"
             type="text"
             id="start"
@@ -110,6 +115,7 @@
             }
 
             // Klasa dla nieaktywnych miesięcy (poza bieżącym)
+            if ($immediateRange) $highlightClass = '';
             $isOtherMonth = !$day['date']->isSameMonth($this->currentMonth);
             if ($isOtherMonth) {
             $highlightClass .= ' opacity-50 pointer-events-none';
@@ -118,7 +124,15 @@
 
             <button
                 type="button"
-                wire:click="@if(!$isTaken && !$isOtherMonth) selectDate('{{ $dateStr }}') @endif"
+                @if($immediateRange)
+                    x-on:click="pick(@js($dateStr))"
+                    x-bind:class="dayClass(@js($dateStr), @js((bool) $isTaken))"
+                    x-bind:aria-pressed="{{ json_encode($dateStr) }} === start || {{ json_encode($dateStr) }} === end || inRange(@js($dateStr))"
+                    @disabled($isTaken || $isOtherMonth)
+                    aria-label="{{ $day['date']->format('d.m.Y') }}{{ $isTaken ? ', dzień zajęty' : '' }}"
+                @else
+                    wire:click="@if(!$isTaken && !$isOtherMonth) selectDate('{{ $dateStr }}') @endif"
+                @endif
                 wire:key="day-{{ $dateStr }}"
                 class="
                      dark:bg-gray-900 h-28 w-full relative p-2 border-2 rounded-lg transition duration-150 ease-in-out
@@ -185,6 +199,10 @@
                         {{ config('leavetypes.shortType.' . 'święto', '') }}
                     </span>
                 </div>
+                @elseif($immediateRange)
+                <div x-show="@js($dateStr) === start || @js($dateStr) === end" class="flex h-full w-full items-center justify-center">
+                    <span class="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-900 dark:bg-gray-300" x-text="(@js($dateStr) === start ? 'OD' : '') + (@js($dateStr) === end ? ' DO' : '')"></span>
+                </div>
                 @elseif($isStart || $isEnd)
                 <div class="flex flex-col items-center justify-center h-full w-full mt-2 md:mr-2">
                     <span class="px-1 md:px-2 py-0.5 mt-1 rounded-full text-[0.5rem] md:text-xs font-semibold bg-gray-200 dark:bg-gray-300 text-gray-900 dark:text-gray-900 uppercase tracking-widest">
@@ -198,4 +216,5 @@
             @endforeach
         </div>
     </div>
+    @endif
 </div>

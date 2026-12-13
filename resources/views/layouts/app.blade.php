@@ -63,69 +63,69 @@
     <input type="hidden" id="company_id" value="{{ $company_id }}">
     <input type="hidden" id="work_sessions_logged_user" value="{{ $work_sessions_logged_user }}">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    <input type="hidden" id="lat" value="">
-    <input type="hidden" id="lon" value="">
+    <input type="hidden" id="work_diagnostics" value="{{ route('api.work.diagnostics') }}">
     <script>
         $(document).ready(function () {
-            function getLocation(type) {
-                return new Promise((resolve) => {
-                    if (navigator.geolocation) {
-                        navigator.geolocation.getCurrentPosition(
-                            position => {
-                                showPosition(position, type);
-                                resolve(true); // sukces
-                            },
-                            error => {
-                                showError(error, type);
-                                resolve(false); // błąd, ale dalej kontynuujemy
-                            }
-                        );
-                    } else {
-                        $('#locationWidget').text("Geolokalizacja nie jest wspierana przez tę przeglądarkę.");
-                        resolve(false);
-                    }
+            const locationTimeout = 5000;
+
+            function notifyClock(type, message, title) {
+                window.toastr?.[type](message, title, {
+                    escapeHtml: true,
+                    timeOut: type === 'success' ? 5000 : 7000,
+                    toastClass: type === 'warning' ? 'toast rcp-clock-warning' : 'toast',
                 });
             }
 
-            function showPosition(position, type) {
-                const lat = position.coords.latitude;
-                const lon = position.coords.longitude;
-                const acc = position.coords.accuracy;
+            function getLocation(type) {
+                return new Promise(resolve => {
+                    let finished = false;
+                    const messages = {
+                        1: 'Brak zgody na dostęp do lokalizacji.',
+                        2: 'Urządzenie nie udostępniło lokalizacji.',
+                        3: 'Nie udało się ustalić lokalizacji w ciągu 5 sekund.',
+                    };
+                    const timeout = setTimeout(() => finish(null, messages[3]), locationTimeout);
 
-                $('#locationWidget').text(
-                    "Szerokość: " + lat + "\nDługość: " + lon + "\nDokładność: " + Math.round(acc) + " metrów"
-                );
+                    function finish(position, warning) {
+                        if (finished) {
+                            return;
+                        }
+                        finished = true;
+                        clearTimeout(timeout);
+                        $('#locationWrapper' + type).toggleClass('hidden', !position);
+                        if (!position) {
+                            $('#locationWidget').text(warning);
+                            $('#locationGeo' + type + ', #locationAcc' + type).text('');
+                            resolve({ lat: null, lon: null, warning });
+                            return;
+                        }
 
-                $('#locationGeo' + type).text(
-                    lat + ", " + lon
-                );
-                $('#locationAcc' + type).text(
-                    Math.round(acc) + " m"
-                );
+                        const { latitude: lat, longitude: lon, accuracy } = position.coords;
+                        $('#locationWidget').text("Szerokość: " + lat + "\nDługość: " + lon + "\nDokładność: " + Math.round(accuracy) + " metrów");
+                        $('#locationGeo' + type).text(lat + ", " + lon);
+                        $('#locationAcc' + type).text(Math.round(accuracy) + " m");
+                        resolve({ lat, lon });
+                    }
 
-                $('#lat').val(lat);
-                $('#lon').val(lon);
-            }
+                    if (!window.isSecureContext) {
+                        finish(null, 'Dostęp do lokalizacji wymaga połączenia HTTPS.');
+                        return;
+                    }
+                    if (!navigator.geolocation) {
+                        finish(null, 'Przeglądarka nie udostępnia lokalizacji.');
+                        return;
+                    }
 
-            function showError(error, type) {
-                switch (error.code) {
-                    case error.PERMISSION_DENIED:
-                        $('#locationWidget').text("Użytkownik odmówił dostępu do lokalizacji.");
-                        $('#locationWrapper' + type).addClass('hidden')
-                        break;
-                    case error.POSITION_UNAVAILABLE:
-                        $('#locationWidget').text("Informacje o lokalizacji są niedostępne.");
-                        $('#locationWrapper' + type).addClass('hidden')
-                        break;
-                    case error.TIMEOUT:
-                        $('#locationWidget').text("Przekroczono czas oczekiwania na lokalizację.");
-                        $('#locationWrapper' + type).addClass('hidden')
-                        break;
-                    case error.UNKNOWN_ERROR:
-                        $('#locationWidget').text("Wystąpił nieznany błąd.");
-                        $('#locationWrapper' + type).addClass('hidden')
-                        break;
-                }
+                    try {
+                        navigator.geolocation.getCurrentPosition(
+                            position => finish(position),
+                            error => finish(null, messages[error.code] ?? 'Nie udało się pobrać lokalizacji.'),
+                            { timeout: locationTimeout }
+                        );
+                    } catch {
+                        finish(null, 'Przeglądarka nie udostępnia lokalizacji.');
+                    }
+                });
             }
             class WorkSessions {
                 constructor() {
@@ -141,6 +141,12 @@
                     self.session_status = false; // Status sesji
                     self.work_session_start_time = null;
                     self.work_session_stop_time = null;
+                    self.statusRequest = null;
+                    self.statusRefreshPending = false;
+                    self.statusSyncCallbacks = [];
+                    self.clockBusy = false;
+                    self.diagnosticsUrl = $('#work_diagnostics').val();
+                    self.clockNoteUrl = @json(route('rcp.work-session.store.note', ['work_session' => '__WORK_SESSION_ID__']));
                 }
                 // Funkcja do liczenia czasu
                 counting() {
@@ -160,14 +166,20 @@
                         .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
                         .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
                     const self = this;
+                    clearInterval(self.timerInterval);
+                    self.timerInterval = null;
+                    $('#timerWidget, #timer').text(self.formatTime(self.elapsedSeconds));
                     self.timerInterval = setInterval(() => {
-                        self.elapsedSeconds++;
+                        const startedAt = new Date(String(self.work_session_start_time).replace(" ", "T"));
+                        self.elapsedSeconds = Number.isNaN(startedAt.getTime())
+                            ? self.elapsedSeconds + 1
+                            : Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
                         $('#timerWidget').text(self.formatTime(self.elapsedSeconds));
                         $('#timer').text(self.formatTime(self.elapsedSeconds));
                     }, 1000);
 
                     if (self.work_session_start_time) {
-                        $('#startTimeWidget').text(self.work_session_start_time.split(" ")[1]);
+                        $('#startTimeWidget').text(new Date(String(self.work_session_start_time).replace(" ", "T")).toLocaleTimeString("pl-PL"));
                     }
                     if (self.work_session_stop_time) {
                         $('#stopTimeWidget').text(self.work_session_stop_time.split(" ")[1]);
@@ -206,256 +218,254 @@
                         .addClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
                 }
 
-                // Funkcja do pobierania sesji pracy
-                updateWidgetWorkSession() {
-                    $('#clock_info').text("Ładowanie obecnej sesji pracy...");
-                    $('#statusText')
-                        .text("Ładowanie sesji pracy")
+                stopped() {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                    this.elapsedSeconds = 0;
+                    this.session_id = null;
+                    this.session_status = false;
+                    this.work_session_start_time = null;
+                    $('#timerWidget, #timer').text(this.formatTime(0));
+                    $('#clock_info').text('');
+                    this.setClockStatus('Jesteś poza pracą', false);
+                    $('#stopButtonWidget, #stopButton, #loaderTimerWidget, #loaderLocationWidget, #loaderClockWidget, #loaderTimer, #loaderClock, #clockNoteWrapper').addClass('hidden');
+                    $('#startButtonWidget, #startButton, #timerWidget, #timer, #locationWidget').removeClass('hidden');
+                    $('#clockNoteForm').attr('action', this.clockNoteUrl.replace('/__WORK_SESSION_ID__', ''));
+                }
+
+                setClockStatus(message, pending = true) {
+                    $('#statusText').text(message)
                         .addClass('text-gray-700 dark:text-gray-300')
                         .removeClass('text-green-700 dark:text-green-300');
-                    $('#statusPing')
-                        .addClass('bg-gray-300')
-                        .removeClass('hidden')
-                        .removeClass('bg-green-300');
-                    $('#statusDot')
-                        .addClass('bg-gray-300')
-                        .removeClass('bg-green-300');
+                    $('#statusPing, #statusDot').addClass('bg-gray-300').removeClass('bg-green-300');
+                    $('#statusPing').toggleClass('hidden', !pending);
                     $('#statusWrapper')
                         .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
                         .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
+                }
+
+                started(response) {
+                    this.session_id = response.work_session_id;
+                    this.session_status = response.work_session_status;
+                    this.work_session_start_time = response.work_session_start_time;
+                    const startedAt = new Date(String(this.work_session_start_time).replace(' ', 'T')).getTime();
+                    this.elapsedSeconds = Number.isFinite(startedAt)
+                        ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
+                        : 0;
+                    this.counting();
+                    $('#clockNoteWrapper').removeClass('hidden');
+                    $('#clockNoteForm').attr('action', this.clockNoteUrl.replace('__WORK_SESSION_ID__', this.session_id));
+                }
+
+                // Odczyt stanu nie powinien nadpisać trwającej operacji w żadnym zegarze.
+                updateWidgetWorkSession(silent = false, ensureFresh = false, onSynchronized = null) {
+                    if (typeof onSynchronized === 'function') {
+                        this.statusSyncCallbacks.push(onSynchronized);
+                    }
+                    if (this.clockBusy || this.statusRequest) {
+                        this.statusRefreshPending ||= ensureFresh;
+                        return this.statusRequest;
+                    }
+
+                    if (!silent) {
+                        $('#clock_info').text('Ładowanie obecnej sesji pracy...');
+                        this.setClockStatus('Ładowanie sesji pracy');
+                    }
                     $('#planingWrapper').removeClass('hidden');
                     $('#loaderPlaningWrapper').addClass('hidden');
-                    const self = this;
-                    $.ajax({
-                        url: self.workSessions,
+
+                    let requestSucceeded = false;
+                    this.statusRequest = $.ajax({
+                        url: this.workSessions,
                         type: 'GET',
                         dataType: 'json',
-                        success: function (response) {
-                            $('#clock_info').text("");
-                            $('#statusText').text("");
+                        timeout: 10000,
+                        success: response => {
+                            if (this.clockBusy || this.statusRefreshPending) {
+                                return;
+                            }
                             if (response.message === 'W trakcie pracy') {
-                                self.session_id = response.work_session_id;
-                                self.session_status = response.work_session_status;
-                                const dateString = response.work_session_start_time;
-                                self.work_session_start_time = response.work_session_start_time;
-                                const date = new Date(dateString.replace(" ", "T")); // Konwersja na format ISO 8601
-                                const now = new Date(); // Aktualny czas
-                                const diffInSeconds = Math.floor((now - date) / 1000);
-                                self.elapsedSeconds = diffInSeconds;
-                                self.counting();
-                                $('#clockNoteWrapper').removeClass('hidden');
-                            } else if (response.message === 'Brak aktywnej sesji pracy'){
-                                $('#clock_info').text("");
-                                $('#statusText')
-                                    .text("Jesteś poza pracą")
-                                    .addClass('text-gray-700 dark:text-gray-300')
-                                    .removeClass('text-green-700 dark:text-green-300');
-                                $('#statusPing')
-                                    .addClass('bg-gray-300')
-                                    .addClass('hidden')
-                                    .removeClass('bg-green-300');
-                                $('#statusDot')
-                                    .addClass('bg-gray-300')
-                                    .removeClass('bg-green-300');
-                                $('#statusWrapper')
-                                    .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                                    .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
-                                $('#startButtonWidget').removeClass('hidden');
-                                $('#loaderTimerWidget').addClass('hidden');
-                                $('#loaderLocationWidget').addClass('hidden');
-                                $('#locationWidget').removeClass('hidden');
-                                $('#loaderClockWidget').addClass('hidden');
-                                $('#timerWidget').removeClass('hidden');
-
-                                $('#startButton').removeClass('hidden');
-                                $('#loaderTimer').addClass('hidden');
-                                $('#loaderClock').addClass('hidden');
-                                $('#timer').removeClass('hidden');
+                                this.started(response);
+                            } else if (['Brak aktywnej sesji pracy', 'Brak sesji pracy'].includes(response.message)) {
+                                this.stopped();
+                            } else {
+                                return;
+                            }
+                            requestSucceeded = true;
+                        },
+                        error: () => {
+                            if (!silent && !this.clockBusy) {
+                                this.stopped();
+                                this.setClockStatus('Nie udało się odczytać stanu zegara', false);
                             }
                         },
-                        error: function (xhr, status, error) {
-                            $('#clock_info').text("");
-                            $('#statusText')
-                                .text("Jesteś poza pracą")
-                                .addClass('text-gray-700 dark:text-gray-300')
-                                .removeClass('text-green-700 dark:text-green-300');
-                            $('#statusPing')
-                                .addClass('bg-gray-300')
-                                .addClass('hidden')
-                                .removeClass('bg-green-300');
-                            $('#statusDot')
-                                .addClass('bg-gray-300')
-                                .removeClass('bg-green-300');
-                            $('#statusWrapper')
-                                .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                                .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
-                            $('#startButtonWidget').removeClass('hidden');
-                            $('#loaderTimerWidget').addClass('hidden');
-                            $('#loaderLocationWidget').addClass('hidden');
-                            $('#locationWidget').removeClass('hidden');
-                            $('#loaderClockWidget').addClass('hidden');
-                            $('#timerWidget').removeClass('hidden');
+                        complete: () => {
+                            this.statusRequest = null;
+                            if (this.clockBusy) {
+                                return;
+                            }
+                            if (this.statusRefreshPending) {
+                                this.statusRefreshPending = false;
+                                this.updateWidgetWorkSession(true);
+                                return;
+                            }
 
-                            $('#startButton').removeClass('hidden');
-                            $('#loaderTimer').addClass('hidden');
-                            $('#loaderClock').addClass('hidden');
-                            $('#timer').removeClass('hidden');
-                        }
+                            const callbacks = this.statusSyncCallbacks.splice(0);
+                            if (requestSucceeded) {
+                                callbacks.forEach(callback => callback());
+                            }
+                        },
                     });
+
+                    return this.statusRequest;
                 }
 
-                // Funkcja do rozpoczęcia pracy
-                ajaxStart() {
-                    const self = this;
-                    const lat = $('#lat').val();
-                    const lon = $('#lon').val();
+                reportClockIssue(action, code, requestId, canRetry = true) {
                     $.ajax({
-                        url: self.workStart,
+                        url: this.diagnosticsUrl,
                         type: 'POST',
-                        headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                        data: {
-                            name: 'Widget',
-                            lat: lat,
-                            lon: lon
-                        },
-                        dataType: 'json',
-                        success: function (response) {
-                            self.session_id = response.work_session_id;
-                            toastr.success('Rozpoczęto pracę');
-                            self.counting();
-                            let height = $('#totalDay').height();
-                            $('#loaderTotalDay').height(height);
-                            $('#loaderTotalDay').removeClass('hidden');
-                            $('#totalDay').addClass('hidden');
-                            $('#loaderTimerWidget').addClass('hidden');
-                            $('#loaderTimer').addClass('hidden');
-                            $('#clock_info').text("");
-                            $('#statusText').text("Jesteś w trakcie pracy");
-                            $('#clockNoteWrapper').removeClass('hidden');
-                            $('#clockNoteForm').attr(
-                                'action',
-                                $('#clockNoteForm').attr('action') + '/' + self.session_id
-                            );
-                            self.work_session_start_time = response.work_session_start_time;
-                            
-                            const clockClickSound = new Audio('{{ asset('sounds/startstop.wav') }}');
-                            clockClickSound.currentTime = 0;
-                            clockClickSound.play().catch(() => {});
-                        },
-                        error: function (xhr, status, error) {
-                            toastr.error('Błąd podczas rozpoczęcia pracy');
-                            clearInterval(self.timerInterval);
-                            self.timerInterval = null;
-                            self.elapsedSeconds = 0;
-                            $('#startButtonWidget').addClass('hidden');
-                            $('#stopButtonWidget').addClass('hidden');
-                            $('#startButton').addClass('hidden');
-                            $('#stopButton').addClass('hidden');
-
-                            $('#loaderTimerWidget').removeClass('hidden');
-                            $('#loaderLocationWidget').removeClass('hidden');
-                            $('#locationWidget').addClass('hidden');
-                            $('#loaderClockWidget').removeClass('hidden');
-                            $('#timerWidget').addClass('hidden');
-
-                            $('#loaderTimer').removeClass('hidden');
-                            $('#loaderClock').removeClass('hidden');
-                            $('#timer').addClass('hidden');
-                            $('#clock_info').text("Błąd podczas rozpoczęcia pracy");
-                            $('#statusText')
-                                .text("Wystąpił błąd")
-                                .addClass('text-gray-700 dark:text-gray-300')
-                                .removeClass('text-green-700 dark:text-green-300');
-                            $('#statusPing')
-                                .addClass('bg-gray-300')
-                                .removeClass('hidden')
-                                .removeClass('bg-green-300');
-                            $('#statusDot')
-                                .addClass('bg-gray-300')
-                                .removeClass('bg-green-300');
-                            $('#statusWrapper')
-                                .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                                .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
+                        timeout: 10000,
+                        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        data: { action, code, clock_request_id: requestId },
+                    }).fail(xhr => {
+                        if (canRetry && xhr.status === 0 && !navigator.onLine) {
+                            window.addEventListener('online', () => this.reportClockIssue(action, code, requestId, false), { once: true });
                         }
                     });
                 }
 
-                // Funkcja do zakończenia pracy
-                ajaxStop() {
-                    const self = this;
-                    const lat = $('#lat').val();
-                    const lon = $('#lon').val();
+                async submitClock(action) {
+                    if (this.clockBusy) {
+                        return;
+                    }
+
+                    this.clockBusy = true;
+                    const clockButtons = $('#startButton, #startButtonWidget, #stopButton, #stopButtonWidget');
+                    const isStart = action === 'start';
+                    const actionTitle = isStart ? 'Rozpoczęto pracę' : 'Zakończono pracę';
+                    const requestId = Array.from(crypto.getRandomValues(new Uint32Array(4)),
+                        value => value.toString(16).padStart(8, '0')).join('');
+                    const headers = {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-Request-ID': requestId,
+                    };
+                    const socketId = window.Echo?.socketId?.();
+                    if (socketId) {
+                        headers['X-Socket-ID'] = socketId;
+                    }
+
+                    clockButtons.prop('disabled', true).addClass('hidden');
+                    $('#loaderTimerWidget, #loaderTimer').removeClass('hidden');
+                    $('.rcp-clock-controls').attr('aria-busy', 'true');
+                    let stage = 'Pobieranie lokalizacji';
+                    this.setClockStatus(stage);
+                    const slowTimer = setTimeout(() => {
+                        notifyClock('warning', stage + '.', 'Zapis trwa dłużej');
+                        this.reportClockIssue(action, 'slow_response', requestId);
+                    }, 60000);
+
+                    const location = await getLocation(isStart ? 'Start' : 'Stop');
+                    stage = 'Oczekiwanie na potwierdzenie zapisu przez serwer';
+                    this.setClockStatus(stage);
+
+                    let shouldSync = false;
                     $.ajax({
-                        url: self.workStop,
+                        url: isStart ? this.workStart : this.workStop,
                         type: 'POST',
-                        headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                        data: {
-                            name: 'Widget',
-                            lat: lat,
-                            lon: lon
-                        },
+                        headers,
+                        timeout: 75000,
+                        data: { name: 'Widget', lat: location.lat, lon: location.lon },
                         dataType: 'json',
-                        success: function (response) {
-                            toastr.success('Zakończono pracę');
-                            $('#clockNoteForm').attr(
-                                'action',
-                                $('#clockNoteForm').attr('action').replace(/\/[^/]+$/, '')
-                            );
-                            $('#clockNoteForm .ql-editor').html('')
-                            let height = $('#totalDay').height();
-                            $('#loaderTotalDay').height(height);
-                            $('#loaderTotalDay').removeClass('hidden');
+                        success: response => {
+                            if (response?.saved !== true) {
+                                shouldSync = true;
+                                this.showClockFailure(action, { status: 200 }, 'parsererror', requestId);
+                                return;
+                            }
+
+                            notifyClock('success', 'Sesja i zdarzenie zostały zapisane w bazie danych.', actionTitle);
+                            const warnings = response.warnings ?? [];
+                            for (const warning of warnings) {
+                                const message = warning.code === 'location_missing'
+                                    ? (location.warning ?? warning.message)
+                                    : warning.message;
+                                notifyClock('warning', message, 'Zapisano z ostrzeżeniem');
+                            }
+                            const realtimeConnection = window.Echo?.connector?.pusher?.connection;
+                            if (realtimeConnection?.state !== 'connected' && !warnings.some(warning => warning.code === 'realtime_unavailable')) {
+                                notifyClock('warning', 'Przeglądarka nie ma połączenia z synchronizacją zegara (Reverb).', 'Zapisano z ostrzeżeniem');
+                                this.reportClockIssue(action, 'realtime_disconnected', requestId);
+                            }
+
+                            if (isStart) {
+                                this.started(response);
+                            } else {
+                                this.stopped();
+                                $('#clockNoteForm .ql-editor').html('');
+                            }
+
+                            $('#loaderTotalDay').height($('#totalDay').height()).removeClass('hidden');
                             $('#totalDay').addClass('hidden');
-                            clearInterval(self.timerInterval);
-                            self.elapsedSeconds = 0;
-                            $('#timerWidget').text(self.formatTime(self.elapsedSeconds));
-                            $('#stopButtonWidget').addClass('hidden');
-                            $('#startButtonWidget').removeClass('hidden');
-                            $('#loaderTimerWidget').addClass('hidden');
-
-                            $('#clockNoteWrapper').addClass('hidden');
-
-                            $('#timer').text(self.formatTime(self.elapsedSeconds));
-                            $('#stopButton').addClass('hidden');
-                            $('#startButton').removeClass('hidden');
-                            $('#loaderTimer').addClass('hidden');
-                            $('#clock_info').text("");
-                            $('#statusText').text("Jesteś poza pracą");
-                            $('#statusPing')
-                                .addClass('bg-gray-300')
-                                .addClass('hidden')
-                                .removeClass('bg-green-300');
-                            $('#statusDot')
-                                .addClass('bg-gray-300')
-                                .removeClass('bg-green-300');
-                            $('#statusWrapper')
-                                .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                                .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
                             const clockClickSound = new Audio('{{ asset('sounds/startstop.wav') }}');
-                            clockClickSound.currentTime = 0;
-                            clockClickSound.play().catch(() => {});
-                            },
-                        error: function (xhr, status, error) {
-                            toastr.error('Błąd podczas zakończenia pracy');
-                            $('#clock_info').text("Błąd podczas zakończenia pracy");
-                            $('#statusText')
-                                .text("Wystąpił błąd")
-                                .addClass('text-gray-700 dark:text-gray-300')
-                                .removeClass('text-green-700 dark:text-green-300');
-                            $('#statusPing')
-                                .addClass('bg-gray-300')
-                                .removeClass('bg-green-300')
-                                .removeClass('hidden');
-                            $('#statusDot')
-                                .addClass('bg-gray-300')
-                                .removeClass('bg-green-300');
-                            $('#statusWrapper')
-                                .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                                .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
-                        }
+                            clockClickSound.play()?.catch(() => {});
+                        },
+                        error: (xhr, status) => {
+                            shouldSync = true;
+                            this.showClockFailure(action, xhr, status, requestId);
+                        },
+                        complete: () => {
+                            clearTimeout(slowTimer);
+                            this.clockBusy = false;
+                            clockButtons.prop('disabled', false);
+                            $('.rcp-clock-controls').attr('aria-busy', 'false');
+                            if (shouldSync) {
+                                if (this.session_id) {
+                                    this.counting();
+                                } else {
+                                    this.stopped();
+                                }
+                            }
+                            if (shouldSync || this.statusRefreshPending) {
+                                this.statusRefreshPending = false;
+                                this.updateWidgetWorkSession(true, true);
+                            }
+                        },
                     });
                 }
 
+                showClockFailure(action, xhr, status, requestId) {
+                    const response = xhr.responseJSON;
+                    if (response?.code === 'save_failed') {
+                        notifyClock('error', response.message, 'Błąd zapisu czasu pracy');
+                        return;
+                    }
+                    if (['clock_conflict', 'save_unconfirmed'].includes(response?.code)) {
+                        notifyClock('warning', response.message, 'Zegar RCP');
+                        return;
+                    }
+
+                    const messages = {
+                        401: 'Zaloguj się ponownie, aby zapisać czas pracy.',
+                        419: 'Sesja logowania wygasła. Odśwież stronę i zaloguj się ponownie.',
+                        422: 'Serwer odrzucił dane zegara. Spróbuj ponownie.',
+                        429: 'Zbyt wiele prób zapisu. Spróbuj ponownie za chwilę.',
+                    };
+                    if (messages[xhr.status]) {
+                        notifyClock('warning', messages[xhr.status], 'Zegar RCP');
+                        return;
+                    }
+
+                    const failure = status === 'timeout' ? 'response_timeout'
+                        : xhr.status === 0 ? 'network_error'
+                        : 'unexpected_response';
+                    const reasons = {
+                        response_timeout: 'Serwer nie potwierdził zapisu w wyznaczonym czasie.',
+                        network_error: 'Utracono połączenie z serwerem podczas zapisu.',
+                        unexpected_response: 'Serwer zwrócił nieoczekiwaną odpowiedź.',
+                    };
+                    notifyClock('warning', reasons[failure] + ' Sprawdzamy stan zegara.', 'Brak potwierdzenia zapisu');
+                    this.reportClockIssue(action, failure, requestId);
+                }
                 // Funkcja do aktualizacji daty
                 updateTodayDate() {
                     const self = this;
@@ -481,71 +491,32 @@
                     return `${hrs}:${mins}:${secs}`;
                 }
 
-                // Funkcja do rozpoczęcia liczenia czasu
-                startTimer() {
-                    const self = this;
-                    self.ajaxStart();
-                }
-
-                // Funka do zakończenia liczenia czasu
-                stopTimer() {
-                    const self = this;
-                    self.ajaxStop();
-                }
-
                 // Funkcja do uruchomienia
                 run() {
                     const self = this;
                     self.updateTodayDate();
                     self.updateWidgetWorkSession();
-
-                    $('#startButton, #startButtonWidget').click(async function () {
-                        $('#clock_info').text("Wysyłanie danych rozpoczęcia pracy...");
-                        $('#statusText')
-                            .text("Wysyłanie danych")
-                            .addClass('text-gray-700 dark:text-gray-300')
-                            .removeClass('text-green-700 dark:text-green-300');
-                        $('#statusPing')
-                            .addClass('bg-gray-300')
-                            .removeClass('bg-green-300')
-                            .removeClass('hidden');
-                        $('#statusDot')
-                            .addClass('bg-gray-300')
-                            .removeClass('bg-green-300');
-                        $('#statusWrapper')
-                            .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                            .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
-                        $('#startButtonWidget').addClass('hidden');
-                        $('#startButton').addClass('hidden');
-                        $('#loaderTimerWidget').removeClass('hidden');
-                        $('#loaderTimer').removeClass('hidden');
-                        await getLocation("Start");
-                        self.startTimer();
+                    window.wibestInstallRcpRealtime?.({
+                        echo: window.Echo,
+                        userId: self.userId,
+                        sync: onSynchronized => self.updateWidgetWorkSession(true, true, onSynchronized),
+                        onRemoteChange: event => {
+                            if (event.status === 'W trakcie pracy') {
+                                toastr.success(
+                                    'Zegar RCP został uruchomiony na innym urządzeniu.',
+                                    'Rozpoczęto pracę'
+                                );
+                            } else if (event.status === 'Praca zakończona') {
+                                toastr.success(
+                                    'Zegar RCP został zatrzymany na innym urządzeniu.',
+                                    'Zakończono pracę'
+                                );
+                            }
+                        },
                     });
 
-                    $('#stopButton, #stopButtonWidget').click(async function () {
-                        $('#clock_info').text("Wysyłanie danych zakończenia pracy...");
-                        $('#statusText')
-                            .text("Wysyłanie danych")
-                            .addClass('text-gray-700 dark:text-gray-300')
-                            .removeClass('text-green-700 dark:text-green-300');
-                        $('#statusPing')
-                            .addClass('bg-gray-300')
-                            .removeClass('bg-green-300')
-                            .removeClass('hidden');
-                        $('#statusDot')
-                            .addClass('bg-gray-300')
-                            .removeClass('bg-green-300');
-                        $('#statusWrapper')
-                            .addClass('bg-gray-100 dark:bg-gray-500/10 border-gray-200 dark:border-gray-500/20')
-                            .removeClass('bg-green-100 dark:bg-green-500/10 border-green-200 dark:border-green-500/20');
-                        $('#stopButtonWidget').addClass('hidden');
-                        $('#stopButton').addClass('hidden');
-                        $('#loaderTimerWidget').removeClass('hidden');
-                        $('#loaderTimer').removeClass('hidden');
-                        await getLocation("Stop");
-                        self.stopTimer();
-                    });
+                    $('#startButton, #startButtonWidget').on('click', () => self.submitClock('start'));
+                    $('#stopButton, #stopButtonWidget').on('click', () => self.submitClock('stop'));
                 }
             }
 

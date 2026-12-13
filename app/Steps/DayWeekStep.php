@@ -3,11 +3,22 @@
 namespace App\Steps;
 
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use Vildanbina\LivewireWizard\Components\Step;
 
 class DayWeekStep extends Step
 {
     protected string $view = 'livewire.steps.day-week-step';
+
+    public const DAYS = [
+        'poniedziałek' => 'working_mon',
+        'wtorek' => 'working_tue',
+        'środa' => 'working_wed',
+        'czwartek' => 'working_thu',
+        'piątek' => 'working_fri',
+        'sobota' => 'working_sat',
+        'niedziela' => 'working_sun',
+    ];
 
     public function mount()
     {
@@ -16,6 +27,7 @@ class DayWeekStep extends Step
             'working_hours_stop_day' => $this->model->working_hours_stop_day,
         ]);
     }
+
     public function save($state)
     {
         $user = User::findOrFail($state['user_id']);
@@ -23,69 +35,52 @@ class DayWeekStep extends Step
         $user->working_hours_start_day = $state['working_hours_start_day'];
         $user->working_hours_stop_day = $state['working_hours_stop_day'];
 
-        $days = [
-            'poniedziałek' => 'working_mon',
-            'wtorek' => 'working_tue',
-            'środa' => 'working_wed',
-            'czwartek' => 'working_thu',
-            'piątek' => 'working_fri',
-            'sobota' => 'working_sat',
-            'niedziela' => 'working_sun',
-        ];
+        $days = array_keys(self::DAYS);
+        $startIndex = array_search($state['working_hours_start_day'], $days, true);
+        $endIndex = array_search($state['working_hours_stop_day'], $days, true);
 
-        $dayKeys = array_keys($days);
-
-        $startIndex = array_search($state['working_hours_start_day'], $dayKeys);
-        $endIndex = array_search($state['working_hours_stop_day'], $dayKeys);
-
-        foreach ($days as $dayName => $column) {
-            $index = array_search($dayName, $dayKeys);
+        foreach (array_values(self::DAYS) as $index => $column) {
             $user->$column = $index >= $startIndex && $index <= $endIndex;
         }
 
         $user->save();
     }
+
     public function icon(): string
     {
         return 'calendar';
     }
+
     public function validate()
     {
+        $days = array_keys(self::DAYS);
+
         return [
             [
                 'state.working_hours_start_day' => [
                     'required',
-                    function ($attribute, $value, $fail) {
-                        $daysOrder = [
-                            'poniedziałek' => 1,
-                            'wtorek'       => 2,
-                            'środa'        => 3,
-                            'czwartek'     => 4,
-                            'piątek'       => 5,
-                            'sobota'       => 6,
-                            'niedziela'    => 7,
-                        ];
+                    Rule::in($days),
+                    function ($attribute, $value, $fail) use ($days) {
+                        $start = array_search($value, $days, true);
+                        $stop = array_search($this->livewire->state['working_hours_stop_day'] ?? null, $days, true);
 
-                        $start = $daysOrder[$this->livewire->state['working_hours_start_day']] ?? null;
-                        $stop  = $daysOrder[$this->livewire->state['working_hours_stop_day']] ?? null;
-
-                        if ($start && $stop && $start > $stop) {
+                        if ($start !== false && $stop !== false && $start > $stop) {
                             $fail('Dzień rozpoczęcia nie może być późniejszy niż dzień zakończenia.');
                         }
                     },
                 ],
-                'state.working_hours_stop_day' => ['required'],
+                'state.working_hours_stop_day' => ['required', Rule::in($days)],
             ],
             [],
             [
                 'state.working_hours_start_day' => __('working_hours_start_day'),
-                'state.working_hours_stop_day'  => __('working_hours_stop_day'),
+                'state.working_hours_stop_day' => __('working_hours_stop_day'),
             ],
         ];
     }
 
     public function title(): string
     {
-        return __('📅 Wybierz dni tygodnia');
+        return __('Dni pracy');
     }
 }

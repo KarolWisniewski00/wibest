@@ -18,12 +18,8 @@ class DateStartEndPicker extends Component
 
     public function date_start_end_selected($data)
     {
-        if (isset($data[0]) && $data[0]) {
-            $this->start_time_date = $data[0];
-        }
-        if (isset($data[1]) && $data[1]) {
-            $this->end_time_date = $data[1];
-        }
+        $this->start_time_date = $data[0] ?? '';
+        $this->end_time_date = $data[1] ?? '';
     }
 
     public function render()

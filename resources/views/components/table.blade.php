@@ -1,12 +1,37 @@
 @props([
     'headers' => [],
+    'separatedHeader' => false,
     'items' => collect(),
     'emptyMessage' => 'Brak danych do wyświetlenia.',
     'checkBox' => true,
     'radio' => false,
     'showMobile' => false, // nowa zmienna
 ])
-<div class="overflow-auto rounded-lg">
+<div class="overflow-auto {{ $separatedHeader ? 'leave-table-separated' : 'rounded-lg' }}">
+@if($separatedHeader)
+<style>
+.leave-table-separated table { border-collapse: separate; border-spacing: 0; }
+.leave-table-separated thead { background: transparent; }
+.leave-table-separated thead th { background: #f9fafb; padding-top: 1rem; padding-bottom: 1rem; }
+@media (prefers-color-scheme: dark) {
+    .leave-table-separated thead th { background: #374151; }
+}
+.leave-table-separated thead th:first-child { border-radius: .75rem 0 0 .75rem; }
+.leave-table-separated thead th:last-child { border-radius: 0 .75rem .75rem 0; }
+.leave-table-separated tbody::before { content: ''; display: table-row; height: 12px; }
+.leave-table-separated tr[data-leave-record] { background: transparent; }
+.leave-table-separated tr[data-leave-record] > td { background: #fff; transition: background-color 150ms ease; }
+.leave-table-separated tr[data-leave-record] > td:first-child { border-radius: .75rem 0 0 .75rem; }
+.leave-table-separated tr[data-leave-record] > td:last-child { border-radius: 0 .75rem .75rem 0; }
+.leave-table-separated tr[data-leave-record]:hover > td,
+.leave-table-separated tr[data-leave-record]:focus-within > td { background: #f3f4f6; }
+@media (prefers-color-scheme: dark) {
+    .leave-table-separated tr[data-leave-record] > td { background: #1f2937; }
+    .leave-table-separated tr[data-leave-record]:hover > td,
+    .leave-table-separated tr[data-leave-record]:focus-within > td { background: #374151; }
+}
+</style>
+@endif
     <table id="table"
         class="w-full text-sm text-left text-gray-900 dark:text-gray-400 {{ $showMobile ? 'table-auto md:table' : 'hidden md:table' }}">
         <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">
@@ -25,7 +50,7 @@
                 @endif
 
                 @foreach ($headers as $header)
-                    @if($header == 'Nazwa')
+                    @if(in_array($header, ['Nazwa', 'Pracownik', 'Przełożony']))
                         <th scope="col" class="px-2 py-2 text-start">
                             {{ $header }}
                         </th>

@@ -1,6 +1,6 @@
 @props(['leave'])
-<li>
-    <div class="h-full inline-flex items-center justify-between w-full p-4 text-gray-500 bg-white border-2 border-gray-200 rounded-lg hover:text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+<li data-leave-record class="group">
+    <div class="h-full inline-flex items-center justify-between w-full p-4 text-gray-500 bg-white border-2 border-gray-200 rounded-lg hover:text-gray-600 hover:bg-gray-100 focus-within:bg-gray-100 transition-colors dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus-within:bg-gray-700">
         <div class="flex flex-col w-full gap-4">
             <div class="flex justify-between w-full">
                 <div class="flex justify-start items-center w-full justify-start">
@@ -8,6 +8,7 @@
                         {{$leave->status}}
                     </x-leave-status>
                 </div>
+                <x-leave.details-trigger :leave="$leave" :with-label="true" />
             </div>
             <div class="flex justify-between w-full">
                 <div class="flex justify-start items-center w-full justify-start text-xs">
@@ -108,4 +109,5 @@
             </div>
         </div>
     </div>
+    <template data-leave-details><x-leave.details-content :leave="$leave" :review="true" /></template>
 </li>

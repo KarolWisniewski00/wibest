@@ -1,5 +1,12 @@
-@props(['user'])
+@props(['user', 'embedded' => false])
+@php
+    if ($embedded) {
+        $role = null;
+    }
+    $tileTag = $embedded ? 'div' : 'a';
+@endphp
 <tr class="snap-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-center">
+    @unless($embedded)
     <td class="px-2 py-2 hidden md:table-cell sticky md:left-0 md:z-30 bg-white dark:bg-gray-800">
         <x-flex-center>
             <input type="checkbox"
@@ -7,9 +14,10 @@
                 data-id="{{ $user->id }}">
         </x-flex-center>
     </td>
+    @endunless
 
     <td class="px-2 py-2 sticky md:left-8 md:z-20 bg-white dark:bg-gray-800 min-w-[280px] px-4 py-4">
-        <x-team-user-identity :user="$user" />
+        <x-team-user-identity :user="$user" :linked="!$embedded" />
     </td>
     @php
         $dates = $user->dates ?? [];
@@ -91,7 +99,7 @@
                             @endphp
                         @endif
                     @endif
-                    <a href="@if($user->objs[$keys[$i]]->multi) {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @else @if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel') {{route('rcp.work-session.edit', $user->objs[$keys[$i]])}} @else {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @endif @endif"
+                    <{{ $tileTag }} @unless($embedded) href="@if($user->objs[$keys[$i]]->multi) {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @else @if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel') {{route('rcp.work-session.edit', $user->objs[$keys[$i]])}} @else {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @endif @endif" @endunless
                         class="h-[180px] flex flex-col items-center justify-center text-center 
                                         w-full rounded-2xl p-2
                                         @if($user->objs[$keys[$i]]->eventStop)
@@ -269,7 +277,7 @@
                                 </div>
                             @endif
                         @endif
-                    </a>
+                    </{{ $tileTag }}>
                     @if($role == 'admin' || $role == 'menedżer' || $role == 'właściciel')
                         @if($allOk == false)
                             <x-button-link-neutral href="{{route('rcp.work-session.fix', $user->objs[$keys[$i]])}}"
@@ -306,7 +314,7 @@
                 <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
                     class="px-2 py-2 font-semibold text-lg text-gray-900 dark:text-gray-900 border-x border-gray-200 dark:border-gray-700">
 
-                    <a href="@if($user->objs[$keys[$i]]->multi) {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @else {{route('rcp.work-session.show', $user->objs[$keys[$i]])}} @endif"
+                    <{{ $tileTag }} @unless($embedded) href="@if($user->objs[$keys[$i]]->multi) {{route('rcp.work-session.index', ['filter_user_id' => $user->id, 'start_date' => \Carbon\Carbon::createFromFormat('d.m.y', $startDate)->format('Y-m-d'), 'end_date' => \Carbon\Carbon::createFromFormat('d.m.y', $endDate)->format('Y-m-d')])}} @else {{route('rcp.work-session.show', $user->objs[$keys[$i]])}} @endif" @endunless
                         class="h-[180px] flex flex-col items-center justify-center text-center 
                                         w-full rounded-2xl p-2
                                         @if($user->objs[$keys[$i]]->type == 'night')
@@ -361,7 +369,7 @@
                             W trakcie pracy
                         </p>
 
-                    </a>
+                    </{{ $tileTag }}>
                 </td>
             @elseif ($currentStatus === 'leave')
                 <td colspan="{{ $span }}" title="{{ $startDate }} - {{ $endDate }}"
@@ -369,7 +377,7 @@
                     @php
                         $user_auth = auth()->user();
                     @endphp
-                    <a href="@if($user_auth->role == 'admin' || $user_auth->role == 'właściciel' || $user_auth->role == 'menedżer') {{route('leave.pending.edit', $currentObj)}} @else {{route('leave.single.edit', $currentObj)}} @endif"
+                    <{{ $tileTag }} @unless($embedded) href="@if($user_auth->role == 'admin' || $user_auth->role == 'właściciel' || $user_auth->role == 'menedżer') {{route('leave.pending.edit', $currentObj)}} @else {{route('leave.single.edit', $currentObj)}} @endif" @endunless
                         class="h-[180px] flex flex-col items-center justify-center text-center 
                                         w-full bg-pink-200 dark:bg-pink-400/60
                                         rounded-2xl p-2 transition-colors duration-200 
@@ -412,7 +420,7 @@
                             WNIOSEK
                         </p>
 
-                    </a>
+                    </{{ $tileTag }}>
                 </td>
             @elseif ($currentStatus === 'holiday')
                 <td colspan="{{ $span }}" title="{{ \App\Services\PolishHoliday::name(\Carbon\Carbon::createFromFormat('!d.m.y', $startDate)) }} ({{ $startDate }})"

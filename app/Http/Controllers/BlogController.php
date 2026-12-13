@@ -10,6 +10,54 @@ use Illuminate\Support\Facades\View;
 
 class BlogController extends Controller
 {
+    public function publicIndex(Request $request)
+    {
+        $input = $request->query();
+        $search = is_string($input['q'] ?? null) ? mb_substr(trim($input['q']), 0, 120) : '';
+        $types = Post::query()->where('type', '<>', '')->distinct()->orderBy('type')->pluck('type');
+        $type = $types->containsStrict($input['type'] ?? null) ? $input['type'] : '';
+        $period = in_array($input['period'] ?? null, ['month', 'year'], true) ? $input['period'] : '';
+        $sort = ($input['sort'] ?? null) === 'oldest' ? 'oldest' : '';
+
+        $query = Post::query()->with('createdBy');
+
+        if ($search !== '') {
+            $pattern = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+
+            $query->where(function ($query) use ($pattern) {
+                $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("short_description LIKE ? ESCAPE '!'", [$pattern]);
+            });
+        }
+
+        if ($type !== '') {
+            $query->where('type', $type);
+        }
+
+        $since = match ($period) {
+            'month' => now()->subDays(30),
+            'year' => now()->subYear(),
+            default => null,
+        };
+
+        if ($since) {
+            $query->where('created_at', '>=', $since);
+        }
+
+        $direction = $sort === 'oldest' ? 'asc' : 'desc';
+        $filters = array_filter(
+            ['q' => $search, 'type' => $type, 'period' => $period, 'sort' => $sort],
+            fn (string $value) => $value !== '',
+        );
+        $posts = $query->orderBy('created_at', $direction)->orderBy('id', $direction)
+            ->paginate(8)->appends($filters)->fragment('blog-results');
+
+        $view = $request->ajax() ? 'blog.results' : 'blog';
+
+        return response()->view($view, compact('posts', 'types', 'filters', 'search', 'type', 'period', 'sort'))
+            ->setVary('X-Requested-With');
+    }
+
     /**
      * Pokazuje stronę SEO.
      */

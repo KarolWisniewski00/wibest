@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(\App\Services\WorkSessionClassification::class);
+        $this->app->scoped(\App\Services\LeaveCalendar::class);
     }
 
     /**

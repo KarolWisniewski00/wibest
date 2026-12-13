@@ -59,6 +59,8 @@ class LeaveSingleController extends Controller
      */
     public function edit(Leave $leave, Request $request): \Illuminate\View\View
     {
+        $this->authorize('update', $leave);
+        abort_if($leave->is_used, 422);
         $this->filterDateService->initFilterDateIfNotExist($request);
         $leave = $this->leaveService->getLeaveById($leave);
         $leavePending = $this->leaveService->countByUserId($request);
@@ -72,6 +74,8 @@ class LeaveSingleController extends Controller
      */
     public function delete(Leave $leave)
     {
+        $this->authorize('delete', $leave);
+        abort_if($leave->is_used, 422);
         if ($leave->delete()) {
             return redirect()->route('leave.single.index')->with('success', 'Operacja się powiodła.');
         }

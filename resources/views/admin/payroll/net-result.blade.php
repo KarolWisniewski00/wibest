@@ -19,12 +19,7 @@
         <h2>{{ $calculation['status'] === 'Symulacja' ? '🧾 Podgląd wypłaty' : '✅ Zapisane rozliczenie' }}</h2>
         <p class="text-sm text-gray-500 dark:text-gray-400">{{ $calculation['status'] }} · okres {{ $calculation['period'] }} · wypłata {{ $calculation['paid_on'] }}</p>
     @endisset
-    <dl class="mt-5 mb-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4 [&>div]:rounded-xl [&>div]:bg-gray-50 [&>div]:p-4 dark:[&>div]:bg-gray-700">
-        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Wynagrodzenie brutto</dt><dd class="mt-2 text-xl font-semibold">{{ \App\Services\Payroll\Money::display($a['cash']) }}</dd></div>
-        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Do wypłaty pracownikowi</dt><dd class="mt-2 text-xl font-semibold text-green-700 dark:text-green-300">{{ \App\Services\Payroll\Money::display($a['net']) }}</dd></div>
-        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Składki i wpłaty pracodawcy</dt><dd class="mt-2 text-xl font-semibold">{{ $calculation['employer_cost'] === null ? 'Wymaga danych' : \App\Services\Payroll\Money::display($calculation['employer_cost'] - $a['cash'] - $a['noncash']) }}</dd></div>
-        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Całkowity koszt zatrudnienia</dt><dd class="mt-2 text-xl font-semibold">{{ $calculation['employer_cost'] === null ? 'Wymaga danych' : \App\Services\Payroll\Money::display($calculation['employer_cost']) }}</dd></div>
-    </dl>
+    <x-payroll.net-summary :calculation="$calculation" />
     @if($calculation['assumptions'])<ul class="mt-5 space-y-2 rounded-xl bg-amber-50 p-4 text-amber-900 dark:bg-gray-700 dark:text-amber-200">@foreach($calculation['assumptions'] as $assumption)<li>{{ $assumption }}</li>@endforeach</ul>@endif
     @isset($calculation['target_net'])<p class="mt-4 text-sm">Netto z umowy: {{ \App\Services\Payroll\Money::display($calculation['target_net']) }}. Brutto ustalono dla tej daty wypłaty i wykorzystanych limitów. Ewentualna różnica groszowa wynika z zaokrągleń.</p>@endisset
     @include('admin.payroll.calculation-tables')

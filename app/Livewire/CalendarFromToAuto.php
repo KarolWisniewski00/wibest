@@ -24,6 +24,7 @@ class CalendarFromToAuto extends Component
     public bool $work_session = false;
     public bool $leave = false;
     public bool $multi = false;
+    public bool $immediateRange = false;
 
     // Pobiera daty świąt państwowych w Polsce
     public function getPublicHolidays($year)
@@ -172,17 +173,51 @@ class CalendarFromToAuto extends Component
 
         $holidays = $this->getPublicHolidays($start->year);
 
+        // The leave wizard needs the same occupancy information for the whole displayed month.
+        $fast = $this->immediateRange && ($this->leave || $this->work_session || $this->work_block);
+        $monthLeaves = collect();
+        $monthRcp = collect();
+        $monthBlocks = collect();
+        if ($fast && !$this->multi) {
+            $monthLeaves = \App\Models\Leave::withoutEvents(fn () => \App\Models\Leave::where('user_id', $userId)
+                ->whereIn('status', ['zaakceptowane', 'zrealizowane'])
+                ->whereDate('start_date', '<=', $end)->whereDate('end_date', '>=', $start)->orderBy('id')->get());
+            $monthRcp = \App\Models\WorkSession::with(['eventStart', 'eventStop'])->where('user_id', $userId)
+                ->where(function ($query) use ($start, $end) {
+                    $query->whereHas('eventStart', fn ($q) => $q->whereBetween('time', [$start->copy()->startOfDay(), $end->copy()->endOfDay()]))
+                        ->orWhereHas('eventStop', fn ($q) => $q->whereBetween('time', [$start->copy()->startOfDay(), $end->copy()->endOfDay()]));
+                })->orderBy('id')->get();
+            if ($this->work_block && $user->working_hours_regular === 'zmienny planing') {
+                $monthBlocks = \App\Models\WorkBlock::where('user_id', $userId)->whereIn('type', ['work', 'night'])
+                    ->where(function ($query) use ($start, $end) {
+                        $query->whereBetween('starts_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
+                            ->orWhereBetween('ends_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()]);
+                    })->orderBy('id')->get();
+            }
+            if (!$this->work_block && $monthRcp->isNotEmpty() && $user->company_id) {
+                $classification = app(\App\Services\WorkSessionClassification::class);
+                $classification->prime($user, $start, $end);
+                foreach ($monthRcp as $session) {
+                    $session->setRelation('user', $user);
+                    $session->calendar_category = $classification->details($session)['category'];
+                }
+            }
+        }
+
         $dates = [];
         while ($start <= $end) {
             $date = $start->copy();
             $dateStr = $date->format('Y-m-d');
             $rcp = null;
 
-            $leaveFirst = $workSessionRepository->getFirstLeave($userId, $date->format('d.m.y'));
-            $rcp = $workSessionRepository->getFirstRcp($userId, $date->format('d.m.y'));
+            $leaveFirst = $fast ? $monthLeaves->first(fn ($item) => $item->start_date <= $dateStr && $item->end_date >= $dateStr)
+                : $workSessionRepository->getFirstLeave($userId, $date->format('d.m.y'));
+            $rcp = $fast ? $monthRcp->first(fn ($item) => ($item->eventStart && Carbon::parse($item->eventStart->time)->isSameDay($date))
+                || ($item->eventStop && Carbon::parse($item->eventStop->time)->isSameDay($date)))
+                : $workSessionRepository->getFirstRcp($userId, $date->format('d.m.y'));
             if ($rcp && $rcp->time_in_work != 0) {
-                $event_start_obj = Event::where('id', $rcp->event_start_id)->first();
-                $event_stop_obj = Event::where('id', $rcp->event_stop_id)->first();
+                $event_start_obj = $fast ? $rcp->eventStart : Event::where('id', $rcp->event_start_id)->first();
+                $event_stop_obj = $fast ? $rcp->eventStop : Event::where('id', $rcp->event_stop_id)->first();
                 $startDateEvent = Carbon::parse($event_start_obj->time);
                 $stopDateEvent = Carbon::parse($event_stop_obj->time);
                 // Sprawdza, czy stopDateEvent ma inną datę niż startDateEvent
@@ -193,7 +228,9 @@ class CalendarFromToAuto extends Component
                 }
             }
             if ($this->work_block) {
-                $work_obj = $userRepository->getPlannedTodayWork($userId, $date->format('d.m.y'));
+                $work_obj = $fast ? ($monthBlocks->first(fn ($block) => $block->starts_at->isSameDay($date))
+                    ?? $monthBlocks->first(fn ($block) => $block->ends_at->isSameDay($date)))
+                    : $userRepository->getPlannedTodayWork($userId, $date->format('d.m.y'));
             }
 
 

@@ -1,13 +1,14 @@
 @props(['leave'])
-<tr class="snap-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-center">
-    <td class="px-2 py-2">
-        <div class="text-gray-600 dark:text-gray-300 flex justify-start items-center gap-2 font-semibold uppercase tracking-widest">
-            <x-user-photo :user="$leave->manager" />
-            <x-user-name :user="$leave->manager" />
-        </div>
+<tr data-leave-record class="group cursor-pointer snap-center bg-white hover:bg-gray-100 focus-within:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus-within:bg-gray-700 transition-colors border-b border-gray-200 dark:border-gray-700 text-center">
+    <td class="min-w-[18rem] px-5 py-4">
+        @if($leave->manager->exists)
+            <x-team-user-identity :user="$leave->manager" :nowrap="true" profile-label="Profil przełożonego" />
+        @else
+            <span class="text-gray-500 dark:text-gray-400">{{ $leave->manager->name }}</span>
+        @endif
     </td>
     <td class="px-2 py-2 font-semibold text-lg  text-gray-700 dark:text-gray-50">
-        <x-leave-status>
+        <x-leave-status class="status_{{$leave->id}}">
             {{ $leave->status }}
         </x-leave-status>
     </td>
@@ -88,5 +89,9 @@
         </x-button-link-red>
         @endif
         @endif
+    </td>
+    <td class="w-1 px-5 py-4 align-middle">
+        <x-leave.details-trigger :leave="$leave" />
+        <template data-leave-details><x-leave.details-content :leave="$leave" /></template>
     </td>
 </tr>

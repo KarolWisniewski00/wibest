@@ -134,7 +134,7 @@
                     </button>
                     <div id="btn-12-l" class="h-[36px] rounded-lg bg-gray-200 dark:bg-gray-700 w-[69px] animate-pulse">
                     </div>
-                    @if(request()->routeIs('leave.single.index'))
+                    @if(request()->routeIs('leave.single.index', 'leave.pending.index'))
                         <button
                             class="btn-year w-full px-2 py-2 rounded-lg bg-gray-100 hover:bg-green-300 dark:bg-gray-700 dark:hover:bg-green-300 text-gray-900 dark:text-white col-span-3 dark:hover:text-gray-900 tracking-widest">
                             Cały rok
@@ -143,12 +143,13 @@
                         </div>
                     @endif
                 </div>
-                @if(in_array($loader, ['work-session', 'event', 'calendar', 'calendar-smart', 'attendance']))
+                @if(in_array($loader, ['work-session', 'event', 'calendar', 'calendar-smart', 'attendance', 'planing', 'planing-smart', 'leave', 'pending']))
                     <button type="button" id="btn-custom-range" aria-controls="custom-date-range" aria-expanded="false"
                         class="w-full px-2 py-2 rounded-lg bg-gray-100 hover:bg-green-300 dark:bg-gray-700 dark:hover:bg-green-300 text-gray-900 dark:text-white col-span-2 dark:hover:text-gray-900 tracking-widest">
                         Zakres dat
                     </button>
                     <div id="custom-date-range" class="hidden mt-3">
+                        
                         <div class="grid grid-cols-7 text-center text-gray-500 dark:text-gray-500 mb-2">
                             <div>Pon</div>
                             <div>Wt</div>
@@ -164,6 +165,38 @@
             </div>
         </div>
     @endif
+@if(in_array($loader, ['leave', 'pending']))
+<fieldset class="space-y-2 p-2"><legend class="sr-only">Status wniosku</legend>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="oczekujące" @checked(in_array('oczekujące', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-yellow-200 peer-checked:text-gray-900 dark:peer-checked:bg-yellow-200 dark:peer-checked:text-gray-900"><span aria-hidden="true">⏳</span>Oczekujące</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="odblokowane" @checked(in_array('odblokowane', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-amber-300 peer-checked:text-gray-900 dark:peer-checked:bg-amber-300 dark:peer-checked:text-gray-900"><span aria-hidden="true">🔓</span>Odblokowane</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="zaakceptowane" @checked(in_array('zaakceptowane', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-green-200 peer-checked:text-gray-900 dark:peer-checked:bg-green-200 dark:peer-checked:text-gray-900"><span aria-hidden="true">✅</span>Zaakceptowane</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="zrealizowane" @checked(in_array('zrealizowane', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-emerald-400 peer-checked:text-gray-900 dark:peer-checked:bg-emerald-400 dark:peer-checked:text-gray-900"><span aria-hidden="true">☑️</span>Zrealizowane</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="odrzucone" @checked(in_array('odrzucone', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-red-300 peer-checked:text-gray-900 dark:peer-checked:bg-red-300 dark:peer-checked:text-gray-900"><span aria-hidden="true">❌</span>Odrzucone</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="anulowane" @checked(in_array('anulowane', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-rose-200 peer-checked:text-gray-900 dark:peer-checked:bg-rose-200 dark:peer-checked:text-gray-900"><span aria-hidden="true">↩️</span>Anulowane</span>
+</label>
+<label class="group block cursor-pointer">
+<input type="checkbox" name="leave_statuses[]" value="zablokowane" @checked(in_array('zablokowane', session('leave_statuses.'.$loader, ['oczekujące', 'odblokowane', 'zaakceptowane', 'zrealizowane', 'odrzucone', 'anulowane', 'zablokowane']))) class="peer sr-only">
+<span class="flex items-center justify-center gap-2 rounded-full bg-gray-100 px-4 py-3 text-sm font-semibold text-gray-600 transition duration-200 group-hover:brightness-95 peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-2 dark:bg-gray-700 dark:text-gray-300 peer-checked:bg-red-500 peer-checked:text-white dark:peer-checked:bg-red-500 dark:peer-checked:text-white"><span aria-hidden="true">🔒</span>Zablokowane</span>
+</label>
+</fieldset>
+@endif
     <script>
         $(document).ready(function () {
             @if(session('date_range_info'))
@@ -505,7 +538,13 @@
             }
 
             function updateShowFilter() {
-                @if(in_array($loader, ['objects', 'event', 'work-session', 'payroll', 'calendar', 'calendar-smart', 'attendance']))
+                $('#btn-custom-range').toggleClass('hidden', allYear);
+                if (allYear) {
+                    $('#custom-date-range').addClass('hidden');
+                    $('#btn-custom-range').attr('aria-expanded', 'false');
+                }
+                
+                @if(in_array($loader, ['objects', 'event', 'work-session', 'payroll', 'calendar', 'calendar-smart', 'attendance', 'planing', 'planing-smart']))
                 if (rangeStart) {
                     $('#current-month-bt').text(`${monthNames[rangeStart.getMonth()]} ${rangeStart.getFullYear()}`);
                     $('#show-filter').text(`${formatDateDMY(rangeStart)} - ${formatDateDMY(rangeEnd || rangeStart)}`);
@@ -705,6 +744,9 @@
                 filterRequest = $.ajax({
                     url: `{{ $slot }}?page=&start_date=${formatDate(rangeStart)}&end_date=${formatDate(rangeEnd || rangeStart)}`,
                     data: { search: $('#search').val() || '',
+@if(in_array($loader, ['leave', 'pending']))
+status_filter: 1, leave_statuses: $('input[name="leave_statuses[]"]:checked').map(function () { return this.value; }).get(),
+@endif
                         @if(in_array($loader, ['calendar', 'calendar-smart']))
                         classification_filter: 1, classifications: $('input[name="rcp_classifications[]"]:checked').map(function () { return this.value; }).get(),
                         @endif
@@ -1019,6 +1061,9 @@
                 updateShowFilter();
             }
 
+@if(in_array($loader, ['leave', 'pending']))
+$('input[name="leave_statuses[]"]').on('change', ajaxFilter);
+@endif
             function setRange(start, end) {
                 rangeStart = start;
                 rangeEnd = end;
@@ -1081,6 +1126,7 @@
 
                 $(window).off('scroll');
             });
+            
             $('#btn-custom-range').on('click', function () {
                 const expanded = $(this).attr('aria-expanded') !== 'true';
                 $(this).attr('aria-expanded', String(expanded));
@@ -1324,7 +1370,8 @@
                     && start.getMonth() === end.getMonth()
                     && end.getDate() === new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
                 $('#btn-custom-range').attr('aria-expanded', String(!fullMonth));
-                $('#custom-date-range').toggleClass('hidden', fullMonth);
+                $('#custom-date-range').toggleClass('hidden', fullMonth || allYear);
+                $('#btn-custom-range').toggleClass('hidden', allYear);
             } else {
                 // fallback na dzisiaj, jeśli inputy puste
                 const today = new Date();

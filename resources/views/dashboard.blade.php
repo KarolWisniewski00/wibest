@@ -82,7 +82,7 @@
                                         <span id="statusDot"
                                             class="relative inline-flex size-3 rounded-full bg-gray-300"></span>
                                     </span>
-                                    <span id="statusText"
+                                    <span id="statusText" role="status"
                                         class="mx-auto pr-3 md:pl-3 text-[0.7rem] uppercase tracking-[0.25em] font-bold text-gray-700 dark:text-gray-300">
                                         Ładowanie
                                     </span>
@@ -174,7 +174,7 @@
                             </div>
 
                             <!-- Prawa kolumna: Przyciski -->
-                            <div class="flex flex-col justify-center items-center">
+                            <div class="rcp-clock-controls flex flex-col justify-center items-center">
                                 <div id="loaderTimerWidget"
                                     class="h-[66px] rounded-lg bg-gray-200 dark:bg-gray-600 w-[179px] mx-auto animate-pulse">
                                 </div>
@@ -946,7 +946,7 @@
                         <div class="flex items-start justify-between gap-4">
                             <div class="flex min-w-0 items-start gap-5">
                                 <div
-                                    class="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-200 to-rose-100 text-pink-700 text-2xl dark:from-pink-500/20 dark:to-rose-500/10 dark:text-pink-300" aria-hidden="true">
+                                    class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-200 to-rose-100 text-pink-700 text-2xl dark:from-pink-500/20 dark:to-rose-500/10 dark:text-pink-300" aria-hidden="true">
                                     {{ $icon }}
                                 </div>
 

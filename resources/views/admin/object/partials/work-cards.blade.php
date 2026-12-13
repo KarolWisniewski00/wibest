@@ -52,16 +52,16 @@
         @endphp
         <div
             class="{{ $span }} group h-full rounded-2xl bg-white p-5 shadow-sm dark:bg-gray-700 [@media(prefers-color-scheme:light)]:bg-gray-100 [@media(prefers-color-scheme:light)]:ring-1 [@media(prefers-color-scheme:light)]:ring-inset [@media(prefers-color-scheme:light)]:ring-gray-300 [@media(prefers-color-scheme:light)]:text-gray-900">
-            <div class="flex items-start gap-4">
+            <div @class(['flex items-start gap-4', 'flex-col' => $stackedCard ?? false])>
                 <div
                     class="h-11 sm:h-14 w-11 sm:w-14 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br {{ $tone }} flex">
                     <i class="fa-solid {{ $icon }} text-lg sm:text-2xl" aria-hidden="true"></i>
                 </div>
-                <div class="min-w-0 break-words text-start [overflow-wrap:anywhere]">
+                <div @class(['min-w-0 break-words text-start [overflow-wrap:anywhere]', 'w-full' => $stackedCard ?? false])>
                     <p
                         class="text-sm text-gray-600 dark:text-gray-300 [@media(prefers-color-scheme:light)]:font-semibold [@media(prefers-color-scheme:light)]:text-gray-700">
                         {{ $label }}</p>
-                        <p class="relative mt-2 min-w-[4ch] text-3xl font-bold text-gray-900 dark:text-white"><span
+                        <p @class(['relative mt-2 min-w-[4ch] font-bold text-gray-900 dark:text-white', 'whitespace-nowrap tabular-nums text-2xl lg:text-3xl' => $stackedCard ?? false, 'text-3xl' => !($stackedCard ?? false)])><span
                                 @if($deferReport ?? false) style="visibility: hidden;" @endif
                                 :class="reportLoading ? 'invisible' : ''">{{ $value }}</span><span x-show="reportLoading"
                                 x-cloak aria-hidden="true"

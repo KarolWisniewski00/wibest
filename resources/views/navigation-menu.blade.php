@@ -147,7 +147,7 @@
                             </div>
                             <div class="col-start-3 h-full">
                                 <!-- Przycisk Start -->
-                                <div class="text-center flex justify-center items-center h-full">
+                                <div class="rcp-clock-controls text-center flex justify-center items-center h-full">
                                     <div id="loaderTimer"
                                         class="h-[34px] rounded-lg bg-gray-200 dark:bg-gray-600 w-[94px] mx-auto animate-pulse">
                                     </div>

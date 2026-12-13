@@ -4,8 +4,10 @@
 'loading' => false,
 'emptyMessage' => 'Brak danych do wyświetlenia.',
 'checkBox' => true,
+'embedded' => false,
 ])
-<div id="max-h-js" class="overflow-auto rounded-lg">
+<div @unless($embedded) id="max-h-js" @endunless class="{{ $embedded ? 'rounded-lg' : 'overflow-auto rounded-lg' }}">
+    @unless($embedded)
         <script>
         function updateMaxHeight() {
             var $elem = $('#max-h-js');
@@ -34,9 +36,10 @@
         // Aktualizacja przy scrollowaniu
         $(window).on('scroll', updateMaxHeight);
     </script>
-    <table id="table" class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+    @endunless
+    <table @unless($embedded) id="table" @endunless {{ $attributes->merge(['class' => 'w-full text-sm text-left text-gray-500 dark:text-gray-400']) }}>
         <thead class="sticky top-0 z-40 text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">
-            <tr id="head">
+            <tr @unless($embedded) id="head" @endunless>
                 @if($checkBox)
                 <th class="px-2 py-2 hidden md:table-cell sticky md:left-0 md:z-50 bg-gray-50 dark:bg-gray-700">
                     <x-flex-center>
@@ -45,7 +48,7 @@
                 </th>
                 @endif
                 @foreach ($headers as $header)
-                @if($header == 'Nazwa')
+                @if(in_array($header, ['Nazwa', 'Pracownik']))
                 @if($checkBox)
                 <th scope="col" class="px-2 py-2 text-start sticky md:left-8 md:z-40 bg-gray-50 dark:bg-gray-700">{{ $header }}</th>
                 @else
@@ -74,7 +77,7 @@
             </tr>
         </thead>
 
-        <tbody id="body">
+        <tbody @unless($embedded) id="body" @endunless>
             @if ($loading)
             {{ $slot }}
             @elseif ($items->isEmpty())

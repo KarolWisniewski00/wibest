@@ -1,5 +1,12 @@
 <?php
 
+$appHost = parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST);
+$loopbackHosts = ['localhost', '127.0.0.1', '::1'];
+$defaultRecaptchaHosts = in_array($appHost === '[::1]' ? '::1' : $appHost, $loopbackHosts, true)
+    ? implode(',', $loopbackHosts)
+    : $appHost;
+$recaptchaHosts = env('RECAPTCHA_ALLOWED_HOSTS') ?: $defaultRecaptchaHosts;
+
 return [
 
     /*
@@ -35,6 +42,11 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
         'maps_key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
+    'recaptcha' => [
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+        'allowed_hosts' => array_filter(array_map('trim', explode(',', strtolower((string) $recaptchaHosts)))),
     ],
     'smsapi' => [
         'url' => env('SMS_API_URL'),

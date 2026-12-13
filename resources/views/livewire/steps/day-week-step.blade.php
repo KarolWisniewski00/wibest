@@ -1,69 +1,40 @@
-<div>
-    @php
-    $days = [
-    ['id' => 'monday', 'name' => 'poniedziałek', 'icon' => '🌑', 'desc' => 'Restart i skupienie', 'color' => 'bg-blue-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-blue-400 dark:peer-checked:border-blue-400'],
-    ['id' => 'tuesday', 'name' => 'wtorek', 'icon' => '🌱', 'desc' => 'Energia do działania', 'color' => 'bg-green-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-green-400 dark:peer-checked:border-green-400'],
-    ['id' => 'wednesday', 'name' => 'środa', 'icon' => '🔥', 'desc' => 'Punkt kulminacyjny', 'color' => 'bg-orange-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-orange-400 dark:peer-checked:border-orange-400'],
-    ['id' => 'thursday', 'name' => 'czwartek', 'icon' => '🌸', 'desc' => 'Lekkość i flow', 'color' => 'bg-pink-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-pink-400 dark:peer-checked:border-pink-400'],
-    ['id' => 'friday', 'name' => 'piątek', 'icon' => '🌞', 'desc' => 'Radość i nagroda', 'color' => 'bg-yellow-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-yellow-400 dark:peer-checked:border-yellow-400'],
-    ['id' => 'saturday', 'name' => 'sobota', 'icon' => '🌊', 'desc' => 'Swoboda i regeneracja', 'color' => 'bg-cyan-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-cyan-400 dark:peer-checked:border-cyan-400'],
-    ['id' => 'sunday', 'name' => 'niedziela', 'icon' => '🌙', 'desc' => 'Spokój i refleksja', 'color' => 'bg-purple-300', 'labelColor' => 'text-gray-900', 'borderColor' => 'peer-checked:border-purple-400 dark:peer-checked:border-purple-400'],
-    ];
-    @endphp
+@php
+    $days = array_keys(\App\Steps\DayWeekStep::DAYS);
+    $shortDays = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+@endphp
 
-    <div class="mb-6" id="days">
-        <x-label-form value="📅 Wybierz rozpoczęcie tygodnia pracy" />
-        <ul class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 w-full">
-            @foreach($days as $day)
-            <li class="flex items-center justify-center h-full">
-                <input
-                    type="radio"
-                    id="start-{{ $day['id'] }}"
-                    name="start-day"
-                    wire:model="state.working_hours_start_day"
-                    value="{{ $day['name'] }}"
-                    class="hidden peer">
-                <label for="start-{{ $day['id'] }}"
-                    class="flex flex-col items-center justify-center h-full w-full text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl  cursor-pointer {{ $day['borderColor'] }} hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 p-2">
-                    <div class="flex flex-col items-center justify-center w-full h-full gap-2">
-                        <div class="text-3xl sm:text-4xl">{{ $day['icon'] }}</div>
-                        <span class="px-2 py-1 rounded-full font-bold {{ $day['color'] }} {{ $day['labelColor'] }} uppercase tracking-widest hover:opacity-90 transition ease-in-out duration-150 text-xs sm:text-sm md:text-base text-center w-full truncate">
-                            {{ $day['name'] }}
-                        </span>
-                        <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm text-center w-full truncate">
-                            {{ $day['desc'] }}
-                        </p>
-                    </div>
-                </label>
-            </li>
-            @endforeach
-        </ul>
+<fieldset class="mb-6 min-w-0" aria-describedby="fixed-planning-range-help" x-data="{
+    anchor: null,
+    selectDay(index) {
+        const other = this.anchor ?? index;
+        this.$wire.$set('state.working_hours_start_day', this.days[Math.min(index, other)], false);
+        this.$wire.$set('state.working_hours_stop_day', this.days[Math.max(index, other)], false);
+        this.anchor = this.anchor === null ? index : null;
+    }
+}">
+    <legend class="text-sm font-semibold text-gray-900 dark:text-gray-100">Zakres dni pracy</legend>
+    <p id="fixed-planning-range-help" class="mb-3 mt-1 min-h-10 text-sm text-gray-600 dark:text-gray-300" role="status"
+        x-text="anchor === null
+            ? 'Wybierz dwa dni, aby zaznaczyć cały zakres.'
+            : 'Wybierz drugi dzień lub przejdź dalej, aby ustawić jeden dzień.'">
+        Wybierz dwa dni, aby zaznaczyć cały zakres.
+    </p>
 
-        <x-label-form class="mt-4" value="📅 Wybierz zakończenie tygodnia pracy" />
-        <ul class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 w-full">
-            @foreach($days as $day)
-            <li class="flex items-center justify-center h-full">
-                <input
-                    type="radio"
-                    id="stop-{{ $day['id'] }}"
-                    name="stop-day"
-                    wire:model="state.working_hours_stop_day"
-                    value="{{ $day['name'] }}"
-                    class="hidden peer">
-                <label for="stop-{{ $day['id'] }}"
-                    class="flex flex-col items-center justify-center h-full w-full text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl  cursor-pointer {{ $day['borderColor'] }} hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 p-2">
-                    <div class="flex flex-col items-center justify-center w-full h-full gap-2">
-                        <div class="text-3xl sm:text-4xl">{{ $day['icon'] }}</div>
-                        <span class="px-2 py-1 rounded-full font-bold {{ $day['color'] }} {{ $day['labelColor'] }} uppercase tracking-widest hover:opacity-90 transition ease-in-out duration-150 text-xs sm:text-sm md:text-base text-center w-full truncate">
-                            {{ $day['name'] }}
-                        </span>
-                        <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm text-center w-full truncate">
-                            {{ $day['desc'] }}
-                        </p>
-                    </div>
-                </label>
-            </li>
+    <div class="overflow-x-auto p-1">
+        <div class="grid min-w-[15.5rem] grid-cols-7 gap-1 sm:gap-2">
+            @foreach ($days as $index => $day)
+                <button type="button" aria-label="{{ \Illuminate\Support\Str::ucfirst($day) }}"
+                    :aria-pressed="isWorkday({{ $index }})"
+                    @click="selectDay({{ $index }})"
+                    class="min-h-11 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 sm:text-sm
+                        hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600
+                        aria-pressed:border-blue-500 aria-pressed:bg-blue-100 aria-pressed:font-bold aria-pressed:text-blue-900
+                        dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus-visible:outline-blue-300
+                        dark:aria-pressed:border-blue-300 dark:aria-pressed:bg-blue-300 dark:aria-pressed:text-gray-900
+                        dark:aria-pressed:hover:bg-blue-200 dark:aria-pressed:focus-visible:outline-blue-900">
+                    {{ $shortDays[$index] }}
+                </button>
             @endforeach
-        </ul>
+        </div>
     </div>
-</div>
+</fieldset>

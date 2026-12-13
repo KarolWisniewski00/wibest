@@ -136,7 +136,16 @@ class PayrollReport
             && in_array($user->working_hours_start_day, ['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'])
             && in_array($user->working_hours_stop_day, ['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela']));
         if ($contract?->type === 'employment' && !$planValid && ($contract->details['time_system'] ?? '') !== 'task') $r['missing'][] = 'Uzupełnij grafik pracownika.';
-        foreach ($leaves as $leave) $r['leaves'][] = ['id' => $leave->id, 'type' => $leave->type, 'status' => $leave->status, 'start' => $leave->start_date, 'end' => $leave->end_date];
+        foreach ($leaves as $leave) $r['leaves'][] = [
+            'id' => $leave->id,
+            'type' => $leave->type,
+            'status' => $leave->status,
+            'start' => $leave->start_date,
+            'end' => $leave->end_date,
+            'days' => $leave->days ?? null,
+            'working_days' => $leave->working_days ?? null,
+            'non_working_days' => $leave->non_working_days ?? null,
+        ];
         $paidVacation = 0;
         for ($d = $month->copy(); $d->month === $month->month; $d->addDay()) {
             $date = $d->toDateString();

@@ -47,6 +47,7 @@ class EventController extends Controller
 
     public function show(Request $request, Event $event)
     {
+        $event->loadMissing(['user', 'created_user', 'location']);
         $startDate = $request->session()->get('start_date');
         $endDate = $request->session()->get('end_date');
 
