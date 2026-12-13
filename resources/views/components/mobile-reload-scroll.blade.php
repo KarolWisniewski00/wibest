@@ -1,47 +1,72 @@
 <script>
     (() => {
-        const navigation = performance.getEntriesByType('navigation')[0];
-
-        const touchDevice = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
-
-        if (!touchDevice || location.hash || navigation?.type === 'back_forward') {
+        if (!matchMedia('(pointer: coarse)').matches && !navigator.maxTouchPoints) {
             return;
         }
 
-        const previousRestoration = history.scrollRestoration;
-        history.scrollRestoration = 'manual';
+        const root = document.documentElement;
+        root.style.overscrollBehaviorY = 'none';
+        let pull;
 
-        const userEvents = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
-        let settleTimer;
+        function cancelPull() {
+            pull = null;
+            window.removeEventListener('touchmove', trackPull);
+        }
 
-        function resetScroll() {
-            if (window.scrollX !== 0 || window.scrollY !== 0) {
+        function trackPull(event) {
+            if (event.defaultPrevented || !event.cancelable || event.touches.length !== 1) {
+                cancelPull();
+                return;
+            }
+
+            const touch = event.touches[0];
+            const down = touch.clientY - pull.y;
+            const across = Math.abs(touch.clientX - pull.x);
+
+            if (!pull.claimed) {
+                if (down < 0 || across > Math.max(8, down)) {
+                    cancelPull();
+                    return;
+                }
+                if (down <= across) {
+                    return;
+                }
+                pull.claimed = true;
+            }
+
+            event.preventDefault();
+            pull.ready = down >= 72 && down > across;
+        }
+
+        window.addEventListener('touchstart', event => {
+            cancelPull();
+            if (event.defaultPrevented || event.touches.length !== 1 || window.scrollY > 1) {
+                return;
+            }
+            if (event.target.closest('input, textarea, select, [contenteditable="true"], dialog, [role="dialog"], .gm-style')) {
+                return;
+            }
+
+            for (let element = event.target; element && element !== document.body; element = element.parentElement) {
+                if (element.scrollHeight > element.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(element).overflowY)) {
+                    return;
+                }
+            }
+
+            const touch = event.touches[0];
+            pull = { x: touch.clientX, y: touch.clientY, claimed: false, ready: false };
+            window.addEventListener('touchmove', trackPull, { passive: false });
+        }, { passive: true });
+
+        window.addEventListener('touchend', () => {
+            const refresh = pull?.ready;
+            cancelPull();
+            if (refresh) {
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                window.location.reload();
             }
-        }
+        }, { passive: true });
 
-        function finish() {
-            clearTimeout(settleTimer);
-            window.removeEventListener('scroll', resetScroll);
-            window.removeEventListener('pageshow', settle);
-            window.removeEventListener('pagehide', finish);
-            for (const event of userEvents) {
-                window.removeEventListener(event, finish, true);
-            }
-            history.scrollRestoration = previousRestoration;
-        }
-
-        function settle() {
-            resetScroll();
-            // Mobile browsers can restore the old offset after pageshow.
-            settleTimer = setTimeout(finish, 1200);
-        }
-
-        window.addEventListener('scroll', resetScroll, { passive: true });
-        window.addEventListener('pageshow', settle, { once: true });
-        window.addEventListener('pagehide', finish, { once: true });
-        for (const event of userEvents) {
-            window.addEventListener(event, finish, { capture: true, passive: true });
-        }
+        window.addEventListener('touchcancel', cancelPull, { passive: true });
     })();
 </script>
