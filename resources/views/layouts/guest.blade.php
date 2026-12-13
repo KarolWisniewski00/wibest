@@ -3,7 +3,32 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+    <style>
+        html {
+            color-scheme: light dark;
+            background-color: #f3f4f6;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html { background-color: #111827; }
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+            background-color: inherit;
+        }
+    </style>
     <x-mobile-reload-scroll />
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -34,7 +59,7 @@
 
 <body>
     @include('admin.elements.alerts')
-    <div class="font-sans text-gray-900 dark:text-gray-100 antialiased">
+    <div class="flex flex-1 flex-col font-sans text-gray-900 dark:text-gray-100 antialiased">
         {{ $slot }}
     </div>
 
