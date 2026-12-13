@@ -10,11 +10,13 @@
 
         function cancelPull() {
             pull = null;
-            window.removeEventListener('touchmove', trackPull);
         }
 
         function trackPull(event) {
-            if (event.defaultPrevented || !event.cancelable || event.touches.length !== 1) {
+            if (!pull) {
+                return;
+            }
+            if (event.defaultPrevented || event.touches.length !== 1) {
                 cancelPull();
                 return;
             }
@@ -24,7 +26,7 @@
             const across = Math.abs(touch.clientX - pull.x);
 
             if (!pull.claimed) {
-                if (down < 0 || across > Math.max(8, down)) {
+                if (down < -8 || across > Math.max(8, down)) {
                     cancelPull();
                     return;
                 }
@@ -34,9 +36,14 @@
                 pull.claimed = true;
             }
 
-            event.preventDefault();
-            pull.ready = down >= 72 && down > across;
+            if (event.cancelable) {
+                event.preventDefault();
+            }
+            pull.ready = down >= 56 && down > across;
         }
+
+        // WebKit can deliver non-cancelable moves when the listener is added during touchstart.
+        document.addEventListener('touchmove', trackPull, { passive: false });
 
         window.addEventListener('touchstart', event => {
             cancelPull();
@@ -55,7 +62,6 @@
 
             const touch = event.touches[0];
             pull = { x: touch.clientX, y: touch.clientY, claimed: false, ready: false };
-            window.addEventListener('touchmove', trackPull, { passive: false });
         }, { passive: true });
 
         window.addEventListener('touchend', () => {
