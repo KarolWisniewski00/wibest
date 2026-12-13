@@ -2113,7 +2113,7 @@
             <p class="mt-4 text-center text-sm text-gray-600 dark:text-gray-300">
                 Przykładowa ewidencja zestawia zaplanowane i przepracowane godziny, nadgodziny oraz wnioski.
             </p>
-            <div class="mt-4 flex flex-wrap justify-center gap-3">
+            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
                 <x-button-link-green href="{{ route('module.raporty') }}" aria-label="Dowiedz się więcej o raportach"
                     class="system-font !min-h-11 justify-center text-center !whitespace-normal">
                     Dowiedz się więcej
