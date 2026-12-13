@@ -30,6 +30,7 @@ class RcpPreviewTest extends TestCase
     public function test_completed_preview_keeps_identity_time_notes_and_manager_actions(): void
     {
         $html = $this->render($this->workSession());
+        $this->assertStringNotContainsString('data-rcp-preview-start', $html);
         foreach (['Anna Testowa', 'Operator', '07.11.2026', '08:00:00', '16:00:00', 'Norma dnia', 'Bilans dnia', 'Historia zmian', '<p>Notatka sesji</p>', route('rcp.work-session.edit', 6230), route('rcp.work-session.delete', 6230)] as $text) $this->assertStringContainsString($text, $html);
         $html = $this->render($this->workSession(), 'użytkownik');
         $this->assertStringNotContainsString(route('rcp.work-session.edit', 6230), $html);
@@ -38,8 +39,10 @@ class RcpPreviewTest extends TestCase
 
     public function test_running_preview_keeps_timer_stop_and_start_editing(): void
     {
-        $html = $this->render($this->workSession(true), 'admin', 'in_progress');
-        foreach (['Praca w toku', 'setInterval', 'clearInterval', 'editing_start_time', route('rcp.work-session.stop', 6230)] as $text) $this->assertStringContainsString($text, $html);
+        $session = $this->workSession(true);
+        $startMillis = \Carbon\Carbon::parse($session->eventStart->time)->getTimestamp() * 1000;
+        $html = $this->render($session, 'admin', 'in_progress');
+        foreach (['Praca w toku', 'data-rcp-preview-start="'.$startMillis.'"', 'editing_start_time', route('rcp.work-session.stop', 6230)] as $text) $this->assertStringContainsString($text, $html);
         $this->assertStringNotContainsString(route('rcp.work-session.edit', 6230), $html);
     }
 

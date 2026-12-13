@@ -521,7 +521,17 @@
             }
 
             // Main
-            var workSessions = new WorkSessions();
+            const workSessions = new WorkSessions();
+            const previewTimer = document.querySelector('[data-rcp-preview-start]');
+            if (previewTimer) {
+                const startedAt = Number(previewTimer.dataset.rcpPreviewStart);
+                const updatePreviewTimer = () => {
+                    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+                    previewTimer.textContent = workSessions.formatTime(elapsed);
+                };
+                updatePreviewTimer();
+                setInterval(updatePreviewTimer, 1000);
+            }
             workSessions.run();
         });
     </script>
