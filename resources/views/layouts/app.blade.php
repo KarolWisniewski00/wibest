@@ -146,7 +146,7 @@
                     self.statusSyncCallbacks = [];
                     self.clockBusy = false;
                     self.diagnosticsUrl = $('#work_diagnostics').val();
-                    self.clockNoteUrl = @json(route('rcp.work-session.store.note', ['work_session' => '__WORK_SESSION_ID__']));
+                    self.clockNoteUrl = @json(route('rcp.work-session.update.note', ['work_session' => '__WORK_SESSION_ID__']));
                 }
                 // Funkcja do liczenia czasu
                 counting() {
