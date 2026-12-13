@@ -1,6 +1,8 @@
 <!--NAV-->
-<div class="px-4 h-14 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-    <nav class="flex gap-x-8 h-full" aria-label="Tabs" role="tablist" aria-orientation="horizontal">
+@props(['countEvents' => 0])
+
+<div {{ $attributes->class('px-2 sm:px-4 h-14 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700') }}>
+    <nav class="flex gap-x-2 sm:gap-x-8 h-full" aria-label="Nawigacja RCP">
         @if($role == 'admin' || $role == 'właściciel')
         <x-nav-link class="h-full text-center"
             href="{{ route('rcp.work-session.index') }}"
