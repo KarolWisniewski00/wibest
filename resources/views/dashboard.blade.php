@@ -530,6 +530,7 @@
                         <div id="clock_info" class="hidden mb-4 italic text-xs text-gray-500 dark:text-gray-500 !text-center">
                             Ładowanie...
                         </div>
+                        <x-leave.saturday-holiday-card class="mb-4" />
                         @if($task)
                             @if($work_session && $work_session->task_id)
                                 <x-container-gray class="mt-4">
@@ -921,6 +922,7 @@
                         </x-widget-display-nav>
                     </x-container>
                     <!-- WNIOSEK -->
+                    <x-leave.saturday-holiday-card class="mb-4 md:mx-4" />
                 @endif
                 <div class="md:px-4 md:pb-4">
                     @php

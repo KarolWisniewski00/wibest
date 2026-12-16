@@ -14,11 +14,10 @@ use Carbon\CarbonPeriod;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Vildanbina\LivewireWizard\Components\Step;
 
-class UserLeaveDateStep extends Step
+class UserLeaveDateStep extends LeaveRequestDateStep
 {
-    protected string $view = 'livewire.steps.leave-date-step';
+    protected bool $onBehalf = true;
 
 
     public function mount()
@@ -30,7 +29,6 @@ class UserLeaveDateStep extends Step
     }
     public function save($state)
     {
-        $this->validate(...$this->validate());
         $user = User::where('id', $state['user_id'])->first();
         $calendar = new CalendarView();
 
@@ -125,7 +123,7 @@ class UserLeaveDateStep extends Step
         $leave->days = $totalDays;
         $leave->working_days = $workingDays;
         $leave->non_working_days = $nonWorkingDays;
-        $leave->save();
+        $this->saveLeave($leave);
 
         $leaveMail = new LeaveMail($leave);
         try {
@@ -238,19 +236,15 @@ wibest.pl/login';
     }
     public function validate()
     {
-        // bazowe reguły
-        $rules = [
-            'state.start_time'     => ['required', 'date'],
-            'state.end_time'     => ['required', 'date', 'after_or_equal:state.start_time'],
-        ];
+        $rules = $this->dateRules();
 
         $start_time = $this->livewire->state['start_time'] ?? null;
         $end_time = $this->livewire->state['end_time'] ?? null;
         $user = User::where('id', $this->livewire->state['user_id'])->first();
         // 1. Definiowanie dat
-        if ($start_time != null && $end_time != null) {
-            $startDate = Carbon::createFromFormat('Y-m-d', $start_time);
-            $endDate = Carbon::createFromFormat('Y-m-d', $end_time);
+        $startDate = \App\Services\SaturdayHolidayLeave::date($start_time);
+        $endDate = \App\Services\SaturdayHolidayLeave::date($end_time);
+        if ($user && $this->canCheckCollisions($startDate, $endDate)) {
 
             $workSessionRepository = new WorkSessionRepository();
 

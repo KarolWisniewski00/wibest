@@ -40,6 +40,14 @@
             updateSelectedCount();
         });
 
+        @if(request()->routeIs('rcp.work-session.index'))
+        window.addEventListener('rcp:rows-updated', () => {
+            updateSelectedCount();
+            const $checkboxes = getCheckboxes();
+            $masterCheckbox.prop('checked', $checkboxes.length > 0 && $checkboxes.length === $checkboxes.filter(':checked').length);
+        });
+        @endif
+
         updateSelectedCount(); // W razie odświeżenia
     });
 

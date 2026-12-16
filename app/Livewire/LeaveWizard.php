@@ -6,6 +6,7 @@ namespace App\Livewire;
 use App\Models\Leave;
 use App\Models\LeaveBalance;
 use App\Repositories\UserRepository;
+use App\Services\SaturdayHolidayLeave;
 use App\Steps\LeaveDateStep;
 use App\Steps\LeaveStep;
 use App\Steps\ManagerStep;
@@ -22,6 +23,25 @@ class LeaveWizard extends WizardComponent
         LeaveStep::class,
         LeaveDateStep::class
     ];
+
+    public function afterMount(): void
+    {
+        $holiday = SaturdayHolidayLeave::holiday(request()->query('saturday_holiday'));
+        if (!$holiday) {
+            return;
+        }
+
+        $supervisor = $this->getUsers()->firstWhere('id', Auth::user()->supervisor_id);
+        $this->mergeState([
+            'type' => SaturdayHolidayLeave::TYPE,
+            'manager_id' => $supervisor?->id,
+        ]);
+        if ($supervisor) {
+            $this->setStep($this->getStepInstance(2)->submissionLocked() ? 1 : 2);
+            $this->getUsersChecked();
+        }
+        $this->getLeaveChecked();
+    }
 
     #[On('dateRangeSelected')]
     public function handleCalendarDateSelected(array $dates)

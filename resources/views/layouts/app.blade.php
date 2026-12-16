@@ -62,7 +62,9 @@
     <input type="hidden" id="work_sessions" value="{{ route('api.work.session') }}">
     <input type="hidden" id="user_id" value="{{ $user_id }}">
     <input type="hidden" id="company_id" value="{{ $company_id }}">
-    <input type="hidden" id="work_sessions_logged_user" value="{{ $work_sessions_logged_user }}">
+    @if($work_sessions_logged_user !== null)
+        <input type="hidden" id="work_sessions_logged_user" value="{{ $work_sessions_logged_user }}">
+    @endif
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
     <input type="hidden" id="work_diagnostics" value="{{ route('api.work.diagnostics') }}">
     <script>
@@ -384,7 +386,7 @@
                                 return;
                             }
 
-                            notifyClock('success', 'Sesja i zdarzenie zostały zapisane w bazie danych.', actionTitle);
+                            notifyClock('success', response.automatic ? response.message : 'Sesja i zdarzenie zostały zapisane w bazie danych.', actionTitle);
                             const warnings = response.warnings ?? [];
                             for (const warning of warnings) {
                                 const message = warning.code === 'location_missing'
@@ -407,6 +409,7 @@
 
                             $('#loaderTotalDay').height($('#totalDay').height()).removeClass('hidden');
                             $('#totalDay').addClass('hidden');
+                            window.dispatchEvent(new Event('rcp:local-change'));
                             const clockClickSound = new Audio('{{ asset('sounds/startstop.wav') }}');
                             clockClickSound.play()?.catch(() => {});
                         },
@@ -509,7 +512,7 @@
                                 );
                             } else if (event.status === 'Praca zakończona') {
                                 toastr.success(
-                                    'Zegar RCP został zatrzymany na innym urządzeniu.',
+                                    event.automatic ? 'Zegar RCP osiągnął limit czasu i zatrzymał się automatycznie.' : 'Zegar RCP został zatrzymany na innym urządzeniu.',
                                     'Zakończono pracę'
                                 );
                             }
@@ -523,16 +526,6 @@
 
             // Main
             const workSessions = new WorkSessions();
-            const previewTimer = document.querySelector('[data-rcp-preview-start]');
-            if (previewTimer) {
-                const startedAt = Number(previewTimer.dataset.rcpPreviewStart);
-                const updatePreviewTimer = () => {
-                    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
-                    previewTimer.textContent = workSessions.formatTime(elapsed);
-                };
-                updatePreviewTimer();
-                setInterval(updatePreviewTimer, 1000);
-            }
             workSessions.run();
         });
     </script>

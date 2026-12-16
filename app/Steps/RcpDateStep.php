@@ -4,6 +4,7 @@ namespace App\Steps;
 
 use App\Jobs\BulkWorkSessionCreator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Vildanbina\LivewireWizard\Components\Step;
 
 
@@ -29,6 +30,7 @@ class RcpDateStep extends Step
 
     public function save($state)
     {
+        Gate::authorize('manage-company');
         // 1. Przygotowanie danych do przekazania do Job
         $dataToProcess = [
             'start_time' => $state['start_time_clock'],

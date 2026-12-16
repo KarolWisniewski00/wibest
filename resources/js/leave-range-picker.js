@@ -1,8 +1,9 @@
-export function leaveRangePicker(start, end, wire, type, notify = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }))) {
+export function leaveRangePicker(start, end, wire, type, notify = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail })), singleDay = false) {
     return {
         start, end, timer: null,
         pick(date) {
-            if (!this.start || this.end) { this.start = date; this.end = null; }
+            if (singleDay) { this.start = date; this.end = date; }
+            else if (!this.start || this.end) { this.start = date; this.end = null; }
             else { this.end = date; if (this.end < this.start) [this.start, this.end] = [this.end, this.start]; }
             // Both calendars read this local state. The next wizard action sends these values with its request.
             wire.$set('state.start_time', this.start, false);

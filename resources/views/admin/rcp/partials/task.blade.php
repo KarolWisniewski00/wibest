@@ -1,4 +1,4 @@
-<section class="space-y-6 border-t border-gray-100 pt-6 dark:border-gray-700">
+<section data-rcp-preview-section="task" class="space-y-6 border-t border-gray-100 pt-6 dark:border-gray-700">
     <x-RCP.section-heading icon="🎯" subtitle="Opis wykonanej pracy" title="Zadanie" />
     @if($work_session->task)
         <div class="flex flex-wrap items-center gap-4 text-sm">

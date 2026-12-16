@@ -2,7 +2,6 @@
 
 namespace App\Steps;
 
-use App\Models\Leave;
 use Vildanbina\LivewireWizard\Components\Step;
 
 class EditManagerStep extends Step
@@ -17,9 +16,7 @@ class EditManagerStep extends Step
     }
     public function save($state)
     {
-        $leave = Leave::findOrFail($state['leave_id']);
-        $leave->manager_id = $state['manager_id'];
-        $leave->save();
+        $this->model->manager_id = $state['manager_id'];
     }
     public function icon(): string
     {

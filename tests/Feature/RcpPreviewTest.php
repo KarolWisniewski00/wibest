@@ -66,7 +66,7 @@ class RcpPreviewTest extends TestCase
         $html = $this->render($session, 'admin', 'overtime', true);
         $this->assertStringContainsString(route('rcp.work-session.store.task', 6230), $html);
         $this->assertStringContainsString('name="content"', $html);
-        $this->assertStringContainsString('new Quill', $html);
+        $this->assertStringContainsString('data-rcp-editor', $html);
     }
 
     public function test_preview_uses_consistent_section_separators_and_mobile_safe_fix_button(): void

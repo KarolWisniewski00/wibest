@@ -24,6 +24,7 @@
             <x-team-user-identity :user="$leave->user" :linked="false" profile-label="Pracownik" />
             <x-team-user-identity :user="$leave->manager" :linked="false" profile-label="Przełożony" />
         </div>
+    <x-leave.system-note :leave="$leave" />
     <section class="space-y-6 border-t border-gray-100 pt-6 dark:border-gray-700">
         <div class="flex items-start gap-5">
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gray-100 text-2xl dark:bg-gray-700" aria-hidden="true">📅</div>

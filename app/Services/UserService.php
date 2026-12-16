@@ -631,10 +631,10 @@ class UserService
      *
      * @param Request $request
      */
-    public function getByRoleAddEwiByFilterDate(Request $request)
+    public function getByRoleAddEwiByFilterDate(Request $request, ?int $companyScope = null)
     {
         $filterDateService = new FilterDateService();
-        $workSessionRepository = new WorkSessionRepository();
+        $workSessionRepository = new WorkSessionRepository($companyScope);
         $leaveService = new LeaveService();
         $calendar = new CalendarView();
         $dates = $filterDateService->getRangeDateFilter($request);
@@ -642,7 +642,7 @@ class UserService
 
         foreach ($users as &$user) {
             //Pobiera wnioski
-            $leaves = $leaveService->getByUserIdWithCutMonth($request, $user->id);
+            $leaves = $leaveService->getByUserIdWithCutMonth($request, $user->id, $companyScope);
 
             //Zmienna dla grupowania
             $leaveTimes = [];
@@ -684,6 +684,7 @@ class UserService
                 $totalDayUnder = $workSessionRepository->getTotalOfDayUnder($user->id, $date);
                 $totalDayPlanned = $workSessionRepository->getTotalOfDayPlanned($user->id, $date);
                 $totalDayPlannedVar = WorkBlock::where('user_id', $user->id)
+                    ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
                     ->whereDate('starts_at', Carbon::createFromFormat('d.m.y', $date)->format('Y-m-d'))
                     ->first();
 
@@ -845,9 +846,11 @@ class UserService
 
                         // sprawdzamy czy w danym dniu istnieje jakikolwiek workBlock
                         $hasWorkBlock = WorkBlock::where('user_id', $leave->user_id)
+                            ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
                             ->whereDate('starts_at', $currentDate)
                             ->exists();
                         $getWorkBlock = WorkBlock::where('user_id', $leave->user_id)
+                            ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
                             ->whereDate('starts_at', $currentDate)
                             ->first();
 
@@ -865,6 +868,9 @@ class UserService
                         $currentDate->addDay();
                     }
                     $user->time_in_work_hms_leave = sprintf('%02dh %02dmin %02ds', $user->time_in_work_leave, $user->time_in_work_leave_minutes, $user->time_in_work_leave_seconds);
+                    if ($companyScope !== null && !isset($getWorkBlock)) {
+                        continue;
+                    }
                     //rozpisz na kategorie wniosków
                     foreach ($leaveTimes as $type => &$time) {
                         if ($leave->type == $type) {

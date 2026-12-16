@@ -1,9 +1,11 @@
 <div class="mb-4 flex items-center justify-between gap-3">
     <h3 class="text-lg font-semibold capitalize tracking-tight">{{ $monthName }}</h3>
+    @unless($fixedMonth)
     <div class="flex items-center gap-1">
         <button type="button" wire:click="goToPreviousMonth" wire:loading.attr="disabled" wire:target="goToPreviousMonth,goToNextMonth" aria-label="Poprzedni miesiąc" class="flex h-11 w-11 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
         <button type="button" wire:click="goToNextMonth" wire:loading.attr="disabled" wire:target="goToPreviousMonth,goToNextMonth" aria-label="Następny miesiąc" class="flex h-11 w-11 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
     </div>
+    @endunless
 </div>
 <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
     @foreach(['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'] as $name)
@@ -40,7 +42,7 @@
                     <span class="mt-1 text-base leading-none" aria-hidden="true">{{ $icon }}</span>
                     <span title="{{ $day['rcp'] ? $rcpLabel : $status }}" class="mt-1 rounded-full px-1 md:px-2 py-0.5 text-[10px] font-semibold {{ $day['rcp'] ? $rcpTone : ($day['leave'] ? 'bg-pink-300 text-gray-900' : ($day['work_block'] ? 'bg-violet-300 text-gray-900' : 'bg-rose-300 text-gray-900')) }}">{{ $status }}</span>
                 @else
-                    <span class="mt-2 text-[10px] font-semibold" x-text="@js($date) === start && @js($date) === end ? 'OD · DO' : (@js($date) === start ? 'OD' : (@js($date) === end ? 'DO' : ''))"></span>
+                    <span class="mt-2 text-[10px] font-semibold" x-text="@js($date) === start && @js($date) === end ? @js($fixedMonth ? 'Wybrano' : 'OD · DO') : (@js($date) === start ? 'OD' : (@js($date) === end ? 'DO' : ''))"></span>
                 @endif
             </button>
         @endforeach

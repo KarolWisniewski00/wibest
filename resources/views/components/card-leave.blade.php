@@ -67,6 +67,7 @@
                     </x-paragraf-display>
                 </div>
             </div>
+            <x-leave.system-note :leave="$leave" compact />
             <div class="text-gray-600 dark:text-gray-300 flex justify-start items-center gap-2 font-semibold uppercase tracking-widest">
                 <x-user-photo :user="$leave->manager" />
                 <x-user-name :user="$leave->manager" />

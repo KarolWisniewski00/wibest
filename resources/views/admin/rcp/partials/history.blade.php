@@ -1,4 +1,4 @@
-<section class="space-y-6 border-t border-gray-100 pt-6 dark:border-gray-700">
+<section data-rcp-preview-section="history" class="space-y-6 border-t border-gray-100 pt-6 dark:border-gray-700">
     <x-RCP.section-heading icon="🕘" subtitle="Aktywność dotycząca sesji" title="Historia zmian" />
     @if($work_session->info)<p class="text-sm text-gray-500 dark:text-gray-400">{{ $work_session->info }}</p>@endif
     @php

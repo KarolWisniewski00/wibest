@@ -1,7 +1,7 @@
 <li>
     @php($searchValue = $attributes->get('value', request('search', '')))
     <input {{ $attributes->merge(['id' => 'search', 'value' => is_string($searchValue) ? $searchValue : '', 'placeholder' => 'Szukaj', 'type' => 'text', 'aria-label' => 'Szukaj', 'class' => 'rounded-lg border-gray-300 datepicker h-12 w-full appearance-none rounded-lg border border-gray-100 dark:border-gray-700 bg-white pr-4 outline-none dark:bg-gray-700 dark:text-gray-50 dark:focus:border-2 dark:focus:border-blue-500']) }} />
-    @if($attributes->get('id', 'search') === 'search')
+    @if($attributes->get('id', 'search') === 'search' && !$attributes->has('data-search-volatile'))
     <script>
         (() => {
             const input = document.getElementById(@js($attributes->get('id', 'search')));

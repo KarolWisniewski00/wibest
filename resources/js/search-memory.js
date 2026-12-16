@@ -19,7 +19,9 @@ export function readSharedSearch(fallback = '') {
 export function installSearchMemory() {
     const scope = document.querySelector('meta[name="search-memory-scope"]')?.content;
     if (!scope) return;
-    const keyFor = input => searchMemoryKey(scope, window.location.pathname, input);
+    const keyFor = input => input.dataset?.searchVolatile !== undefined
+        ? null
+        : searchMemoryKey(scope, window.location.pathname, input);
     const save = input => {
         const key = keyFor(input);
         if (!key) return;

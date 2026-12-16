@@ -2,7 +2,6 @@
 
 namespace App\Steps;
 
-use App\Models\Leave;
 use Vildanbina\LivewireWizard\Components\Step;
 
 class EditUserStepPending extends Step
@@ -17,9 +16,7 @@ class EditUserStepPending extends Step
     }
     public function save($state)
     {
-        $leave = Leave::findOrFail($state['leave_id']);
-        $leave->user_id = $state['user_id'];
-        $leave->save();
+        $this->model->user_id = $state['user_id'];
     }
     public function icon(): string
     {

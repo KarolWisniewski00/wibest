@@ -100,6 +100,7 @@ Route::prefix('api')->middleware(['auth:sanctum', 'throttle:api'])->group(functi
         Route::prefix('rcp')->group(function () {
             Route::prefix('work-session')->group(function () {
                 Route::get('/', [RCPController::class, 'get'])->name('api.v1.rcp.work-session.get');
+                Route::get('/snapshot', [RCPController::class, 'snapshot'])->name('api.v1.rcp.work-session.snapshot');
                 Route::get('set-date/', [RCPController::class, 'setDate'])->name('api.v1.rcp.work-session.set.date');
                 Route::post('/export-xlsx', [RCPController::class, 'exportXlsx'])->name('api.v1.rcp.work-session.export.xlsx');
             });

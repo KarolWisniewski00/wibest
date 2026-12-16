@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(\App\Services\WorkSessionClassification::class);
         $this->app->scoped(\App\Services\LeaveCalendar::class);
+        $this->app->scoped(\App\Services\Rcp\RcpChanges::class);
     }
 
     /**
@@ -27,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        foreach ([
+            WorkSession::class, User::class, \App\Models\Event::class, \App\Models\Location::class,
+            \App\Models\WorkBlock::class, \App\Models\Leave::class,
+        ] as $model) {
+            $model::observe(\App\Observers\RcpReadObserver::class);
+        }
+
         View::composer([
             'layouts.app',
             'admin.team.user',
@@ -37,10 +45,16 @@ class AppServiceProvider extends ServiceProvider
             if (!Auth::check()) {
                 return;
             }
+            $rcpSessions = request()->routeIs('rcp.work-session.*') && !request()->routeIs('rcp.work-session.calendar.user');
+            if ($rcpSessions && ($data = request()->attributes->get('rcp.layout'))) {
+                $view->with($data);
+
+                return;
+            }
             $liveWireCalendar = new Calendar();
             $holidays = $liveWireCalendar->getPublicHolidays(now()->year);
 
-            $workSessionRepository = new WorkSessionRepository();
+            $workSessionRepository = new WorkSessionRepository($rcpSessions ? Auth::user()->company_id : null);
             $leave = $workSessionRepository->getFirstLeave(Auth::id(), Carbon::now()->format('d.m.y'));
 
             // Sprawdzenie czy to Nowy Rok lub Trzech Króli
@@ -69,16 +83,17 @@ class AppServiceProvider extends ServiceProvider
             if ($user_id === null) {
                 return;
             }
-            $company_id = User::find($user_id)->company_id;
-            $work_sessions_logged_user = WorkSession::where('company_id', $company_id)
+            $company_id = $rcpSessions ? Auth::user()->company_id : User::find($user_id)->company_id;
+            $work_sessions_logged_user = $rcpSessions ? null : WorkSession::where('company_id', $company_id)
                 ->where('user_id', auth()->id())
                 ->orderBy('updated_at', 'desc')  // Sortowanie malejąco
                 ->get();
 
-            $view->with('user_id', $user_id)
-                ->with('company_id', $company_id)
-                ->with('work_sessions_logged_user', $work_sessions_logged_user)
-                ->with('date', $date);
+            $data = compact('user_id', 'company_id', 'work_sessions_logged_user', 'date');
+            if ($rcpSessions) {
+                request()->attributes->set('rcp.layout', $data);
+            }
+            $view->with($data);
         });
     }
 }

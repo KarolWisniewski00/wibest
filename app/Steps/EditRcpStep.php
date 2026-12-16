@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Leave;
 use App\Models\User;
 use App\Models\WorkSession;
+use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 use DateTime;
 use Vildanbina\LivewireWizard\Components\Step;
@@ -42,6 +43,7 @@ class EditRcpStep extends Step
         }
 
         $work_session = WorkSession::findOrFail($state['work_session_id']);
+        Gate::authorize('update', $work_session);
 
         $event_start = Event::findOrFail($work_session->event_start_id);
         $event_start->time = $dateTimeStart;

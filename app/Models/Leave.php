@@ -31,7 +31,6 @@ class Leave extends Model
         'status',
         'start_date',
         'end_date',
-        'note',
         'is_used',
         'days',
         'working_days',

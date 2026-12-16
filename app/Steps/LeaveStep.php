@@ -2,6 +2,7 @@
 
 namespace App\Steps;
 
+use App\Services\SaturdayHolidayLeave;
 use Vildanbina\LivewireWizard\Components\Step;
 
 class LeaveStep extends Step
@@ -22,11 +23,28 @@ class LeaveStep extends Step
     {
         return 'clipboard';
     }
+
+    public function dateStep(): LeaveRequestDateStep
+    {
+        return $this->getLivewire()->getStepInstance($this->getOrder() + 1);
+    }
+
     public function validate()
     {
         return [
             [
-                'state.type'     => ['required'],
+                'state.type' => ['required', function ($attribute, $value, $fail) {
+                    if ($value !== SaturdayHolidayLeave::TYPE) {
+                        return;
+                    }
+
+                    $dateStep = $this->dateStep();
+                    if (!SaturdayHolidayLeave::isOpen($dateStep->holiday())) {
+                        $fail('Wniosek można złożyć od pierwszego dnia miesiąca rozliczeniowego.');
+                    } elseif ($block = $dateStep->submissionBlock()) {
+                        $fail($block);
+                    }
+                }],
             ],
             [],
             [

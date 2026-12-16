@@ -42,7 +42,7 @@ class PublicPlanningPageTest extends TestCase
     {
         [$days, $users] = PlanningDemo::week();
         $user = new class extends User {
-            public function getToday(?Carbon $day = null)
+            public function getToday(?Carbon $day = null, ?int $companyScope = null)
             {
                 return null;
             }

@@ -1,5 +1,5 @@
 <header class="w-full space-y-7">
-    <div class="flex flex-col items-start gap-5 lg:flex-row">
+    <div data-rcp-preview-section="status" class="flex flex-col items-start gap-5 lg:flex-row">
         <div class="flex min-w-0 flex-1 items-start gap-5">
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-green-200 to-emerald-100 text-2xl dark:from-green-500/20 dark:to-emerald-500/10" aria-hidden="true">{{ $night ? '🌙' : '⏱️' }}</div>
             <div class="min-w-0">
@@ -16,7 +16,7 @@
         <div class="w-full lg:ml-auto lg:w-auto lg:max-w-[45%]">@include('admin.rcp.partials.actions')</div>
     </div>
 
-    <div class="w-full space-y-6">
+    <div data-rcp-preview-section="times" class="w-full space-y-6">
         <div class="grid items-start gap-6 lg:grid-cols-2">
             <x-team-user-identity :user="$employee" :linked="false" profile-label="Pracownik" />
             @if($category)

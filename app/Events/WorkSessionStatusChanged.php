@@ -19,6 +19,7 @@ class WorkSessionStatusChanged implements ShouldBroadcastNow, ShouldDispatchAfte
         public string $status,
         public ?string $startTime,
         public ?string $endTime = null,
+        public bool $automatic = false,
     ) {}
 
     public function broadcastOn(): array
@@ -41,6 +42,6 @@ class WorkSessionStatusChanged implements ShouldBroadcastNow, ShouldDispatchAfte
             'status' => $this->status,
             'start_time' => $this->startTime,
             'end_time' => $this->endTime,
-        ];
+        ] + ($this->automatic ? ['automatic' => true] : []);
     }
 }

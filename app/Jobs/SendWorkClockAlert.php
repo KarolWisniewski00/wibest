@@ -2,13 +2,17 @@
 
 namespace App\Jobs;
 
+use App\Mail\WorkClockMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 
 class SendWorkClockAlert implements ShouldQueue
 {
     use Queueable;
+
+    public const DEVICE_FIELDS = ['Typ urządzenia', 'System', 'Przeglądarka lub klient'];
 
     public $tries = 3;
 
@@ -20,13 +24,13 @@ class SendWorkClockAlert implements ShouldQueue
 
     public function handle(): void
     {
-        $lines = [];
-        foreach ($this->details as $label => $value) {
-            $lines[] = "$label: $value";
-        }
-
-        Mail::raw(implode("\n", $lines), fn ($mail) => $mail
-            ->to('biuro@wibest.pl')
-            ->subject('WIBEST RCP – ' . $this->details['Kod']));
+        Mail::to('biuro@wibest.pl')->send(new WorkClockMessage(
+            mailSubject: 'WIBEST RCP – ' . $this->details['Kod'],
+            category: 'Alert techniczny',
+            heading: 'Zgłoszenie zegara pracy',
+            summary: $this->details['Opis'],
+            details: Arr::except($this->details, [...self::DEVICE_FIELDS, 'Opis']),
+            device: Arr::only($this->details, self::DEVICE_FIELDS),
+        ));
     }
 }

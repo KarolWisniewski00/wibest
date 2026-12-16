@@ -75,11 +75,11 @@ class WorkSession extends Model
     {
         return $this->belongsTo(Event::class, 'task_id');
     }
-    public function getAlertTask()
+    public function getAlertTask(?int $companyScope = null)
     {
         $task = null;
-        $user = User::where('id', $this->user->id)->first();
-        $status = $user->getToday(Carbon::parse($this->eventStart->time));
+        $user = $companyScope ? $this->user : User::where('id', $this->user->id)->first();
+        $status = $user->getToday(Carbon::parse($this->eventStart->time), $companyScope);
         $seconds_in_work = $status['worked_time_seconds'];
 
         if ($this->status == 'W trakcie pracy') {
@@ -157,6 +157,7 @@ class WorkSession extends Model
         //ZMIENNY PLANING
         if ($this->user->working_hours_regular == 'zmienny planing') {
             $workBlock = WorkBlock::where('user_id', $this->user->id)
+                ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
                 ->whereDate('starts_at', Carbon::parse($this->eventStart->time))
                 ->first();
             if (!$workBlock) {

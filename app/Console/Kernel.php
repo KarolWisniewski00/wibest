@@ -13,6 +13,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->job(new \App\Jobs\SendStartWork)->dailyAt('00:01');
+        $schedule->command('rcp:auto-stop')->everyMinute()->withoutOverlapping(10);
+        $schedule->job(new \App\Jobs\SendSaturdayHolidayReminders)->dailyAt('09:00')->timezone('Europe/Warsaw');
     }
 
     /**

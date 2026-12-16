@@ -181,7 +181,7 @@ class LeaveRepository
         return $query->orderBy('start_date', 'desc')->get();
     }
 
-    public function getByUserIdWithCutMonth(?string $startDate = null, ?string $endDate = null, ?string $user_id = null)
+    public function getByUserIdWithCutMonth(?string $startDate = null, ?string $endDate = null, ?string $user_id = null, ?int $companyScope = null)
     {
         if (is_null($user_id)) {
             $user_id = Auth::id();
@@ -189,6 +189,7 @@ class LeaveRepository
 
         $query = Leave::with(['manager', 'activities.causer'])
             ->where('user_id', $user_id)
+            ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->whereIn('status', ['zaakceptowane', 'zrealizowane']);
 
         if ($startDate && $endDate) {

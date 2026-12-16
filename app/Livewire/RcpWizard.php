@@ -4,11 +4,10 @@ namespace App\Livewire;
 
 
 use App\Models\WorkSession;
-use App\Repositories\UserRepository;
+use App\Services\Rcp\RcpReads;
 use App\Steps\RcpDateStep;
 use App\Steps\UsersStep;
 use App\Steps\WorkBlockTimeStep;
-use Illuminate\Support\Facades\Auth;
 use Vildanbina\LivewireWizard\WizardComponent;
 use Livewire\Attributes\On;
 
@@ -40,11 +39,7 @@ class RcpWizard extends WizardComponent
     }
     public function getUsers()
     {
-        $userRepository = new UserRepository();
-        if (Auth::user()->role == 'menedżer') {
-            return $userRepository->getByManager();
-        }
-        return $userRepository->getByAdmin();
+        return app(RcpReads::class)->wizardUsers();
     }
     public function getUsersChecked()
     {

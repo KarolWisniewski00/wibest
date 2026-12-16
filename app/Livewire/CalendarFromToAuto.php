@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\User;
 use Carbon\Carbon;
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use Illuminate\Support\Facades\Session;
 
 class CalendarFromToAuto extends Component
@@ -25,6 +26,8 @@ class CalendarFromToAuto extends Component
     public bool $leave = false;
     public bool $multi = false;
     public bool $immediateRange = false;
+    #[Locked]
+    public ?string $fixedMonth = null;
 
     // Pobiera daty świąt państwowych w Polsce
     public function getPublicHolidays($year)
@@ -118,6 +121,11 @@ class CalendarFromToAuto extends Component
 
     public function mount()
     {
+        if ($this->fixedMonth) {
+            $this->currentMonth = Carbon::createFromFormat('!Y-m', $this->fixedMonth);
+
+            return;
+        }
         if ($this->currentMonth == null) {
             if ($this->type == 'first') {
                 $this->currentMonth = Carbon::now()->startOfMonth();
@@ -144,12 +152,18 @@ class CalendarFromToAuto extends Component
     // ... (metody goToPreviousMonth, goToNextMonth pozostają bez zmian)
     public function goToPreviousMonth()
     {
+        if ($this->fixedMonth) {
+            return;
+        }
         $this->currentMonth = $this->currentMonth->copy()->subMonth();
         Session::put($this->type, $this->currentMonth->format('d.m.Y'));
     }
 
     public function goToNextMonth()
     {
+        if ($this->fixedMonth) {
+            return;
+        }
         $this->currentMonth = $this->currentMonth->copy()->addMonth();
         Session::put($this->type, $this->currentMonth->format('d.m.Y'));
     }

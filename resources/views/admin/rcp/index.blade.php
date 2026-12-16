@@ -3,15 +3,15 @@
     @if ($company)
         <!--SIDE BAR-->
         <x-sidebar-left>
-            @if(isset($filter_user_id) && $filter_user_id)
+            @if($filteredUser)
                 <li class="p-2">
                     <p class="mb-3 text-sm text-gray-900 dark:text-white">Dla pracownika</p>
-                    <x-team-user-identity :user="App\Models\User::findOrFail($filter_user_id)" />
+                    <x-team-user-identity :user="$filteredUser" />
                 </li>
             @elseif($role === 'admin' || $role === 'właściciel')
-                <x-search-filter />
+                <x-search-filter data-search-volatile />
             @endif
-            <x-filter-date-user loader="work-session">
+            <x-filter-date-user loader="work-session" rcp-snapshot>
                 {{ route('api.v1.rcp.work-session.set.date') }}
             </x-filter-date-user>
             @include('admin.rcp.partials.classification-filter')
@@ -28,7 +28,7 @@
                 @endforeach
             </li>
             <x-sidebar-filter-ready />
-            <input type="hidden" id="rcp-filter-user" value="{{ $filter_user_id ?? '' }}">
+            <input type="hidden" id="rcp-filter-user" value="{{ $filteredUser?->id }}">
             <input type="hidden" id="start_date" value="{{ $startDate }}">
             <input type="hidden" id="end_date" value="{{ $endDate }}">
         </x-sidebar-left>
@@ -36,7 +36,7 @@
 
         <!--MAIN-->
         <x-main>
-            <x-RCP.nav :countEvents="$countEvents" />
+            <x-RCP.nav :countEvents="$countEvents" data-rcp-nav />
             @if($role == 'admin' || $role == 'właściciel')
                 <x-RCP.header>
                     <span>⏱️</span> RCP
@@ -170,10 +170,15 @@ Cały rok
             @if(session('report_key_rcp'))
                 @php
                     $reportKey = session('report_key_rcp');
-                    $report = Cache::get($reportKey);
+                    try {
+                        $report = Cache::get($reportKey);
+                    } catch (\Throwable $exception) {
+                        report($exception);
+                        $report = null;
+                    }
                 @endphp
 
-                @if($report)
+                @if($report && (int) $report['user_id'] === (int) auth()->id())
                     @php
                         $showTable = false;
                     @endphp
@@ -199,10 +204,12 @@ Cały rok
                                             class="gap-4 h-full w-full inline-flex items-center justify-between w-full p-4 text-gray-500 bg-white border-2 border-gray-200 rounded-lg dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
                                             <div class="flex items-center gap-2">
                                                 @php
-                                                    $user = \App\Models\User::where('id', $detail['user_id'])->first();
+                                                    $user = \App\Models\User::where('company_id', $company->id)->find($detail['user_id']);
                                                 @endphp
-                                                <x-user-photo :user="$user" />
-                                                <x-user-name :user="$user" class="flex-wrap" />
+                                                @if($user)
+                                                    <x-user-photo :user="$user" />
+                                                    <x-user-name :user="$user" class="flex-wrap" />
+                                                @endif
                                             </div>
                                             <div class="flex flex-row gap-4 items-center justify-between">
                                                 <x-status-cello>
@@ -223,7 +230,11 @@ Cały rok
 
                         if ($reportKey) {
                             // 2. Usuwamy powiązany wpis z pamięci podręcznej (Cache)
-                            Cache::forget($reportKey);
+                            try {
+                                Cache::forget($reportKey);
+                            } catch (\Throwable $exception) {
+                                report($exception);
+                            }
 
                             // 3. Usuwamy klucz sesji, aby nie odwoływać się do nieistniejącego cache
                             session()->forget('report_key_rcp');
@@ -249,11 +260,30 @@ Cały rok
                 @include('admin.object.partials.date-navigation', ['month' => \Carbon\Carbon::parse($startDate), 'dateNavigationMargin' => 'my-4'])
                 @endif
                 <!--CONTENT-->
-                <x-container-content class="[@media(prefers-color-scheme:light)]:!shadow-none">
+                <x-container-content class="[@media(prefers-color-scheme:light)]:!shadow-none"
+                    data-rcp-list data-endpoint="{{ route('api.v1.rcp.work-session.snapshot') }}" data-context="{{ $context }}" data-audience="{{ $audience }}" data-logout="{{ route('logout') }}">
+                    <script>
+                        if (history.state?.wibestRcp?.context === @js($context) &&
+                            performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                            document.currentScript.parentElement.style.visibility = 'hidden';
+                        }
+                    </script>
+                    @php
+                        $rcpState = [
+                            'filters' => $filters,
+                            'revision' => $initial['revision'],
+                            'more' => $initial['more'],
+                            'countEvents' => $countEvents,
+                            'summary' => $initial['summary'],
+                            'complete' => $complete,
+                            'offset' => $offset,
+                        ];
+                    @endphp
+                    <script type="application/json" data-rcp-list-state>@json($rcpState)</script>
                     <!--MOBILE VIEW-->
-                    <x-list :items="$work_sessions" emptyMessage="Brak użytkowników do wyświetlenia.">
-                        @foreach ($work_sessions as $work_session)
-                            <x-card-work-session :work_session="$work_session" />
+                    <x-list :items="collect($initial['table'])" emptyMessage="Brak użytkowników do wyświetlenia.">
+                        @foreach ($initial['list'] as $card)
+                            {!! $card !!}
                         @endforeach
                         <x-loader-work-session-card id="loader-card" />
                     </x-list>
@@ -262,23 +292,20 @@ Cały rok
                     <!--PC VIEW-->
                     <div class="rcp-sessions-table">
                     <x-table :headers="['Pracownik', 'Status', 'Lokalizacja', 'Typ', 'Godziny / czas', 'Data', 'Klasyfikacja / notatka / uwagi', '']"
-                        :items="$work_sessions" emptyMessage="Brak użytkowników do wyświetlenia.">
-                        @foreach($work_sessions as $work_session)
-                            <x-row-work-session :work_session="$work_session" />
+                        :items="collect($initial['table'])" emptyMessage="Brak użytkowników do wyświetlenia.">
+                        @foreach($initial['table'] as $row)
+                            {!! $row !!}
                         @endforeach
                         <x-loader-work-session id="loader" />
                     </x-table>
                     </div>
                     <!--PC VIEW-->
-                    @if(isset($filter_user_id) && $filter_user_id)
-                        <x-loader-script filter_user_id="{{ $filter_user_id }}">
-                            {{ route('api.v1.rcp.work-session.get') }}
-                        </x-loader-script>
-                    @else
-                        <x-loader-script>
-                            {{ route('api.v1.rcp.work-session.get') }}
-                        </x-loader-script>
-                    @endif
+                    <template data-rcp-row-loader><table><tbody><x-loader-work-session id="loader" /></tbody></table></template>
+                    <template data-rcp-card-loader><x-loader-work-session-card id="loader-card" /></template>
+                    <template data-rcp-empty>
+                        <x-empty-place />
+                        <table><tbody><tr class="bg-white dark:bg-gray-800"><td colspan="999" class="px-2 py-2"><x-empty-place /></td></tr></tbody></table>
+                    </template>
                 </x-container-content>
             @endif
             <!--CONTENT-->

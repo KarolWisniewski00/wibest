@@ -49,4 +49,20 @@ class RcpBroadcastingTest extends TestCase
         $this->assertTrue($authorizer($user, '15'));
         $this->assertFalse($authorizer($user, '16'));
     }
+
+    public function test_rcp_change_channels_require_company_membership_and_the_matching_scope(): void
+    {
+        $channels = Broadcast::getChannels();
+        $company = $channels->get('rcp.company.{company}');
+        $personal = $channels->get('rcp.person.{company}.{id}');
+        $manager = (new User())->forceFill(['id' => 1, 'company_id' => 8, 'role' => 'menedżer']);
+        $worker = (new User())->forceFill(['id' => 2, 'company_id' => 8, 'role' => 'użytkownik']);
+
+        $this->assertTrue($company($manager, '8'));
+        $this->assertFalse($company($manager, '9'));
+        $this->assertFalse($company($worker, '8'));
+        $this->assertTrue($personal($worker, '8', '2'));
+        $this->assertFalse($personal($worker, '8', '1'));
+        $this->assertFalse($personal($worker, '9', '2'));
+    }
 }

@@ -16,14 +16,14 @@
         'overtime' => 'bg-indigo-300 text-indigo-950',
         default => 'bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-gray-100',
     };
-    $missingTask = $complete && $user?->overtime_task && !$work_session->task_id && $work_session->getAlertTask();
+    $missingTask = $complete && $user?->overtime_task && !$work_session->task_id && $work_session->getAlertTask($companyScope ?? null);
     $typeBadge = $work_session->status === 'W trakcie pracy'
         ? 'bg-yellow-300 text-gray-900 dark:bg-yellow-300 dark:text-gray-900'
         : $badge;
 @endphp
-<tr x-data="{ url: {{ \Illuminate\Support\Js::from(route('rcp.work-session.show', $work_session)) }} }" tabindex="0"
-    @click="if (!$event.target.closest('a, button, input, select, textarea, label, [role=button]')) window.location.assign(url)"
-    @keydown.enter.self.prevent="window.location.assign(url)"
+<tr data-rcp-record="{{ $work_session->id }}" x-data="{ url: {{ \Illuminate\Support\Js::from(route('rcp.work-session.show', $work_session)) }} }" tabindex="0"
+    @click="if (!$event.target.closest('a, button, input, select, textarea, label, [role=button]')) (window.wibestOpenRcpSession || (href => window.location.assign(href)))(url, $el)"
+    @keydown.enter.self.prevent="(window.wibestOpenRcpSession || (href => window.location.assign(href)))(url, $el)"
     class="rcp-session-row group snap-center cursor-pointer bg-white text-center transition-colors duration-200 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-600 dark:bg-gray-800 dark:hover:bg-gray-700">
     @if($role === 'admin' || $role === 'właściciel')
         <td class="px-3 py-4 align-middle"><x-flex-center><input type="checkbox" data-id="{{ $work_session->id }}" aria-label="Zaznacz sesję {{ $work_session->id }}" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"></x-flex-center></td>
@@ -57,5 +57,5 @@
         @if($missingTask)<span class="text-xs text-yellow-700 dark:text-yellow-300">⚠️ Brak zadania</span>@endif
         @if($work_session->time_in_work === '24:00:00')<span class="text-xs text-yellow-700 dark:text-yellow-300">⚠️ Automatyczne zakończenie</span>@endif
     </div></td>
-    <td class="w-1 px-5 py-4 align-middle"><a href="{{ route('rcp.work-session.show', $work_session) }}" aria-label="Przejdź do sesji" class="record-open-icon"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i></a></td>
+    <td class="w-1 px-5 py-4 align-middle"><a data-rcp-open href="{{ route('rcp.work-session.show', $work_session) }}" aria-label="Przejdź do sesji" class="record-open-icon"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i></a></td>
 </tr>

@@ -95,7 +95,7 @@ class LeaveService
 
         return $leaveRepository->getByUserId($startDate, $endDate, $user_id, $request);
     }
-    public function getByUserIdWithCutMonth(Request $request,  ?string $user_id = null)
+    public function getByUserIdWithCutMonth(Request $request,  ?string $user_id = null, ?int $companyScope = null)
     {
         if (is_null($user_id)) {
             $user_id = Auth::id();
@@ -104,7 +104,7 @@ class LeaveService
         $startDate = $request->session()->get('start_date');
         $endDate = $request->session()->get('end_date');
 
-        return $leaveRepository->getByUserIdWithCutMonth($startDate, $endDate, $user_id);
+        return $leaveRepository->getByUserIdWithCutMonth($startDate, $endDate, $user_id, $companyScope);
     }
     /**
      * Zwraca wnioski dla menedżera w zakresie dat.

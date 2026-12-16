@@ -13,6 +13,8 @@ use Illuminate\Support\Carbon;
 
 class WorkSessionRepository
 {
+    public function __construct(private ?int $companyScope = null) {}
+
     /**
      * Zwraca sesje pracy dla użytkownika w zakresie dat.
      *
@@ -262,6 +264,7 @@ class WorkSessionRepository
     {
         $formattedDate = Carbon::createFromFormat('d.m.y', $date)->format('Y-m-d');
         return Leave::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->whereIn('status', ['zaakceptowane', 'zrealizowane'])
             ->whereDate('start_date', '<=', $formattedDate)
             ->whereDate('end_date', '>=', $formattedDate)
@@ -311,6 +314,7 @@ class WorkSessionRepository
         $formattedDate = Carbon::createFromFormat('d.m.y', $date)->format('Y-m-d');
 
         $workSessions = WorkSession::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('status', 'Praca zakończona')
             ->whereHas('eventStart', function ($query) use ($formattedDate) {
                 $query->whereDate('time', $formattedDate);
@@ -397,6 +401,7 @@ class WorkSessionRepository
         }
 
         $workSessions = WorkSession::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('status', 'Praca zakończona')
             ->whereHas('eventStart', function ($query) use ($formattedDate) {
                 $query->whereDate('time', $formattedDate);
@@ -483,6 +488,7 @@ class WorkSessionRepository
         }
 
         $workSessions = WorkSession::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('status', 'Praca zakończona')
             ->whereHas('eventStart', function ($query) use ($formattedDate) {
                 $query->whereDate('time', $formattedDate);
@@ -574,6 +580,7 @@ class WorkSessionRepository
         }
 
         $workSessions = WorkSession::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('status', 'Praca zakończona')
             ->whereHas('eventStart', function ($query) use ($formattedDate) {
                 $query->whereDate('time', $formattedDate);
@@ -678,6 +685,7 @@ class WorkSessionRepository
         }
 
         $workSessions = WorkSession::where('user_id', $userId)
+            ->when($this->companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('status', 'Praca zakończona')
             ->whereHas('eventStart', function ($query) use ($formattedDate) {
                 $query->whereDate('time', $formattedDate);

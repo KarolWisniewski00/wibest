@@ -17,6 +17,7 @@ use App\Repositories\UserRepository;
 use App\Repositories\WorkSessionRepository;
 use App\Services\FilterDateService;
 use App\Services\LeaveService;
+use App\Services\SaturdayHolidayLeave;
 use App\Services\SmsApi;
 use App\Services\UserService;
 use Carbon\Carbon;
@@ -195,7 +196,13 @@ class LeavePendingReviewController extends Controller
             $leave->non_working_days = $non_working_days;
         }
         $leave->status = 'zaakceptowane';
-        $leave->save();
+        if ($leave->type === SaturdayHolidayLeave::TYPE) {
+            if (!SaturdayHolidayLeave::approve($leave)) {
+                return back()->with('fail', 'Za to święto zaakceptowano już inny wniosek o dzień wolny.');
+            }
+        } else {
+            $leave->save();
+        }
 
         $leaveMail = new LeaveMailAccept($leave);
         try {

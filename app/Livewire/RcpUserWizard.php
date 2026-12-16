@@ -4,11 +4,12 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Models\WorkSession;
-use App\Repositories\UserRepository;
+use App\Services\Rcp\RcpReads;
+use App\Services\Rcp\RcpChanges;
+use Illuminate\Support\Facades\DB;
 use App\Steps\RcpStep;
 use App\Steps\RcpUserStep;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Vildanbina\LivewireWizard\WizardComponent;
 use Livewire\Attributes\On;
 //FORMULARZ DODAWANIA Z KALENADARZA SOLO
@@ -24,7 +25,7 @@ class RcpUserWizard extends WizardComponent
     ];
     public function mount($user = null, $date = null)
     {
-        $this->user = User::findOrFail($user->id);
+        $this->user = app(RcpReads::class)->employee($user->id);
         $this->mergeState([
             'user_id' => $this->user->id,
             'start_time' => Carbon::createFromFormat('d.m.y', $date)->format('Y-m-d'),
@@ -57,17 +58,23 @@ class RcpUserWizard extends WizardComponent
             }
         }
     }
+    public function save(): void
+    {
+        app(RcpChanges::class)->batch(fn () => DB::transaction(function () {
+            if ($id = (int) ($this->getState()['user_id'] ?? 0)) {
+                app(RcpReads::class)->employee($id, lock: true);
+            }
+            parent::save();
+        }, 3));
+    }
+
     public function model(): WorkSession
     {
         return new WorkSession();
     }
     public function getUsers()
     {
-        $userRepository = new UserRepository();
-        if (Auth::user()->role == 'menedżer') {
-            return $userRepository->getByManager();
-        }
-        return $userRepository->getByAdmin();
+        return app(RcpReads::class)->wizardUsers();
     }
     public function getUsersChecked()
     {

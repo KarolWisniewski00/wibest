@@ -4,10 +4,49 @@ namespace Tests\Feature;
 
 use App\Models\Leave;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class LeaveDetailsTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
+        DB::purge('sqlite');
+        (require database_path('migrations/2014_10_11_164440_create_companies_table.php'))->up();
+        (require database_path('migrations/2025_03_16_170215_create_events_table.php'))->up();
+        Schema::create('leaves', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->nullable();
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->string('status');
+            $table->timestamps();
+        });
+    }
+
+    public function test_both_lists_show_system_notes_outside_the_details_modal(): void
+    {
+        $leave = $this->leave();
+        $leave->type = 'wolne za święto w sobotę';
+        $leave->saturday_holiday_date = '2026-12-26';
+        $leave->note = 'Wolne za święto z dnia 26.12.2026 – Boże Narodzenie (drugi dzień).';
+
+        foreach (['row-leave', 'card-leave', 'row-leave-pending', 'card-leave-pending'] as $component) {
+            $rendered = view('components.'.$component, compact('leave'))->render();
+            $record = (string) str($rendered)->before('<template data-leave-details>');
+            $this->assertStringContainsString('datetime="2026-12-26"', $record);
+            $this->assertStringContainsString('Boże Narodzenie (drugi dzień)', $record);
+            $this->assertStringNotContainsString('Notatka systemowa', $record);
+            $this->assertStringNotContainsString('Wolne za święto z dnia', $record);
+            $this->assertStringContainsString($leave->note, $rendered);
+        }
+    }
+
     private function leave(): Leave
     {
         $leave = (new Leave)->forceFill([
@@ -109,13 +148,6 @@ class LeaveDetailsTest extends TestCase
 
     public function test_changes_are_persisted_in_the_activity_log(): void
     {
-        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
-        \Illuminate\Support\Facades\DB::purge('sqlite');
-        \Illuminate\Support\Facades\Schema::create('leaves', function ($table) {
-            $table->id();
-            $table->string('status');
-            $table->timestamps();
-        });
         foreach (glob(database_path('migrations/*activity_log_table.php')) as $file) {
             require_once $file;
             app('migrator')->resolve(pathinfo($file, PATHINFO_FILENAME))->up();

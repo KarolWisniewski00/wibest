@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\WorkBlock;
 use App\Models\WorkSession;
 use App\Services\WorkClockAlerts;
+use App\Services\WorkClockAutoStop;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +27,7 @@ use Throwable;
 
 class WorkSessionController extends Controller
 {
-    public function __construct(private WorkClockAlerts $alerts)
-    {
-    }
+    public function __construct(private WorkClockAlerts $alerts, private WorkClockAutoStop $autoStop) {}
 
     public function startWork(Request $request): JsonResponse
     {
@@ -89,8 +88,10 @@ class WorkSessionController extends Controller
         }
 
         if ($result instanceof JsonResponse) {
-            $payload = $result->getData(true);
-            $this->alerts->report($request, $action, 'clock_conflict', $payload['message'], ($payload['work_session_id'] ?? null) ?: null);
+            if ($result->getStatusCode() === 409) {
+                $payload = $result->getData(true);
+                $this->alerts->report($request, $action, 'clock_conflict', $payload['message'], ($payload['work_session_id'] ?? null) ?: null);
+            }
 
             return $result;
         }
@@ -158,16 +159,21 @@ class WorkSessionController extends Controller
             ]);
         }
 
-        $latestWorkSession = WorkSession::where('user_id', $user->id)
+        $activeSessions = WorkSession::where('user_id', $user->id)
             ->where('status', 'W trakcie pracy')
             ->with('eventStart')
             ->orderByDesc(Event::select('time')->whereColumn('events.id', 'work_sessions.event_start_id'))
-            ->first();
-        if ($latestWorkSession) {
+            ->lockForUpdate()
+            ->get();
+        foreach ($activeSessions as $activeSession) {
+            if ($this->autoStop->closeIfExpired($activeSession, $now)) {
+                continue;
+            }
+
             return $this->clockConflict('Praca została już rozpoczęta', [
-                'work_session_id' => (int) $latestWorkSession->id,
-                'work_session_status' => $latestWorkSession->status,
-                'work_session_start_time' => $latestWorkSession->eventStart?->time,
+                'work_session_id' => (int) $activeSession->id,
+                'work_session_status' => $activeSession->status,
+                'work_session_start_time' => $activeSession->eventStart?->time,
             ]);
         }
 
@@ -213,6 +219,18 @@ class WorkSessionController extends Controller
         }
 
         $recordedAt = Carbon::now();
+        if ($this->autoStop->closeIfExpired($workSession, $recordedAt)) {
+            return response()->json([
+                'message' => 'Zegar został automatycznie zatrzymany po ' . WorkClockAutoStop::HOURS . ' godzinach.',
+                'work_session_id' => (int) $workSession->id,
+                'work_session_status' => $workSession->status,
+                'work_session_start_time' => $workSession->time_in_work,
+                'saved' => true,
+                'automatic' => true,
+                'warnings' => [],
+            ]);
+        }
+
         $startEvent = Event::find($workSession->event_start_id);
         if (!$startEvent) {
             return $this->clockConflict('Brak rozpoczęcia pracy');
@@ -220,12 +238,7 @@ class WorkSessionController extends Controller
 
         $startTime = Carbon::parse($startEvent->time);
         $endTime = $recordedAt;
-        if ($startTime->diffInSeconds($endTime) > 86400) {
-            $endTime = $startTime->copy()->addHours(24);
-            $timeInWork = '24:00:00';
-        } else {
-            $timeInWork = $startTime->diff($endTime)->format('%H:%I:%S');
-        }
+        $timeInWork = $startTime->diff($endTime)->format('%H:%I:%S');
 
         $event = $this->createClockEvent('stop', $endTime, $workSession->user_id, $workSession->company_id, $workSession->created_user_id);
         if (!$workSession->update([

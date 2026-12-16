@@ -27,6 +27,7 @@ class EditLeaveWizard extends WizardComponent
     public function mount($leaveId = null)
     {
         $this->leave = Leave::findOrFail($leaveId);
+        $this->model = $this->leave;
 
         $this->mergeState([
             'manager_id' => $this->leave->manager_id,
@@ -38,7 +39,7 @@ class EditLeaveWizard extends WizardComponent
         $this->getUsersChecked();
         $this->getLeaveChecked();
         $this->getDateStartEndChecked();
-        $this->setStep(2);
+        $this->setStep($this->getStepInstance(2)->submissionLocked() ? 1 : 2);
     }
     #[On('dateRangeSelected')]
     public function handleCalendarDateSelected(array $dates)

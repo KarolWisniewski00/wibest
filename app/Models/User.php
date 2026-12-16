@@ -201,7 +201,7 @@ class User extends Authenticatable
     {
         return $this->permissions()->where('name', $permissionName)->exists();
     }
-    public function getToday(?Carbon $day = null)
+    public function getToday(?Carbon $day = null, ?int $companyScope = null)
     {
         $today = $day ?? Carbon::today();
         $yesterday = $today->copy()->subDay();
@@ -220,6 +220,7 @@ class User extends Authenticatable
         // 🕓 Pobierz dzisiejsze eventy użytkownika
         $logs = DB::table('events')
             ->where('user_id', $this->id)
+            ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->where('event_type', '!=', 'task')
             ->whereDate('time', $today)
             ->orderBy('time')
@@ -232,6 +233,7 @@ class User extends Authenticatable
 
         $logs_yesterday = DB::table('events')
             ->where('user_id', $this->id)
+            ->when($companyScope, fn ($query, $company) => $query->where('company_id', $company))
             ->whereDate('time', $yesterday)
             ->orderBy('time')
             ->get();

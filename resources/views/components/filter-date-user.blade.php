@@ -1,6 +1,7 @@
 @props([
     'loader' => 'calendar',
     'showCalender' => 'true',
+    'rcpSnapshot' => false,
 ])
 @if($loader == 'calendar-smart')
     @php
@@ -275,6 +276,126 @@
             const $list = $('#list');
             const $search = $('#search');
 
+            function updateSummaryValues($summary, data) {
+            Object.entries({
+                workedHours: data.workedHours,
+                overtimeHours: data.overtimeHours,
+                plannedHours: data.plannedHours,
+                leaveHours: data.leaveHours,
+                hoursMissing: data.hoursMissing
+            }).forEach(function ([key, value]) {
+                $summary.find('[data-summary="' + key + '"]')
+                    .text(value ?? '—');
+            });
+
+            }
+
+            function renderAttendanceSummary($wrapper, data) {
+                if (!$wrapper.length || !data) return;
+                const $content = $wrapper.find('#attendance-summary-content');
+                const $skeleton = $wrapper.find('#attendance-summary-skeleton');
+                const $current = $content.children('[x-data]');
+                if ($current.length) {
+                    updateSummaryValues($current, data);
+                    return;
+                }
+            const $summary = $(`
+    <div class="mb-4 mx-4 space-y-3" x-data="{ detailsOpen: false }">
+        <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0 rounded-lg bg-gray-100 p-4 shadow-sm dark:bg-gray-700 motion-safe:animate-[stats-in_.4s_ease-out_both]">
+                <div class="mb-3 flex items-center gap-2">
+                    <div class="shrink-0 hidden sm:flex w-8 h-8 rounded-xl items-center justify-center bg-gradient-to-br from-gray-200 to-gray-100 dark:from-gray-500/20 dark:to-gray-500/10 text-gray-300 dark:text-gray-300">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-500 dark:text-gray-300">Przepracowano</span>
+                </div>
+                <div data-summary="workedHours" class="text-2xl font-semibold tracking-tight tabular-nums text-gray-900 dark:text-white sm:text-3xl"></div>
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">Godziny pracy</p>
+            </div>
+
+            <div class="min-w-0 rounded-lg bg-gray-100 p-4 shadow-sm dark:bg-gray-700 motion-safe:animate-[stats-in_.4s_ease-out_.08s_both]">
+                <div class="mb-3 flex items-center gap-2">
+                    <div class="shrink-0 hidden sm:flex w-8 h-8 rounded-xl items-center justify-center bg-gradient-to-br from-green-200 to-emerald-100 dark:from-green-500/20 dark:to-emerald-500/10 text-green-700 dark:text-green-300">
+                        <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-500 dark:text-gray-300">Nadgodziny</span>
+                </div>
+                <div data-summary="overtimeHours" class="text-2xl font-semibold tracking-tight tabular-nums text-green-700 dark:text-green-300 sm:text-3xl"></div>
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">Ponad normę</p>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-lg bg-gray-100 shadow-sm dark:bg-gray-700">
+            <button type="button"
+                    @click="detailsOpen = !detailsOpen"
+                    :aria-expanded="detailsOpen.toString()"
+                    class="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500 dark:hover:bg-gray-600/50">
+                <span class="text-sm font-medium text-gray-700 dark:text-white">Pozostałe informacje</span>
+                <span class="flex items-center gap-2">
+                    <span class="hidden text-xs text-gray-500 dark:text-gray-300 sm:inline">Grafik i rozliczenie</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200 dark:text-gray-300"
+                       :class="{ 'rotate-180': detailsOpen }"></i>
+                </span>
+            </button>
+
+            <div x-cloak
+                 x-show="detailsOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-1"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="border-t border-gray-100 px-4 dark:border-gray-600">
+
+                <div class="flex items-center justify-between gap-3 py-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <i class="fa-regular fa-calendar shrink-0 text-gray-400 dark:text-gray-300"></i>
+                        <span class="text-sm text-gray-600 dark:text-gray-200">Zaplanowane godziny</span>
+                    </div>
+                    <span data-summary="plannedHours" class="shrink-0 text-sm font-semibold tabular-nums text-gray-900 dark:text-white"></span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 border-t border-gray-100 py-3 dark:border-gray-600">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <i class="fa-regular fa-file-lines shrink-0 text-gray-400 dark:text-gray-300"></i>
+                        <span class="text-sm text-gray-600 dark:text-gray-200">Godziny z e-wniosków</span>
+                    </div>
+                    <span data-summary="leaveHours" class="shrink-0 text-sm font-semibold tabular-nums text-gray-900 dark:text-white"></span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 border-t border-gray-100 py-3 dark:border-gray-600">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <i class="fa-regular fa-hourglass-half shrink-0 text-gray-400 dark:text-gray-300"></i>
+                        <span class="text-sm text-gray-600 dark:text-gray-200">Brak do normy</span>
+                    </div>
+                    <span data-summary="hoursMissing" class="shrink-0 text-sm font-semibold tabular-nums text-amber-700 dark:text-amber-300"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+`);
+
+            updateSummaryValues($summary, data);
+            $content.empty().append($summary);
+
+            // Inicjalizacja Alpine dla dynamicznie dodanego x-data.
+            if (window.Alpine) {
+                window.Alpine.initTree($summary[0]);
+            }
+
+            $skeleton.hide();
+            $content.show();
+            }
+
+            @if($rcpSnapshot)
+            window.addEventListener('rcp:summary', event => renderAttendanceSummary($('#attendance-summary-wrapper'), event.detail));
+            window.addEventListener('rcp:summary-error', () => {
+                const $content = $('#attendance-summary-content');
+                if (!$content.children('[x-data]').length) {
+                    $('#attendance-summary-skeleton').hide();
+                    $content.html('<p class="mx-4 text-sm text-red-600 dark:text-red-400">Nie udało się pobrać podsumowania czasu pracy.</p>').show();
+                }
+            });
+            @endif
+
             function loadAttendanceSummary(start, end) {
                 const revision = ++summaryRevision;
                 summaryRequest?.abort();
@@ -311,100 +432,7 @@
 
                         const data = response.data;
 
-                        const $summary = $(`
-                <div class="mb-4 mx-4 space-y-3" x-data="{ detailsOpen: false }">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="min-w-0 rounded-lg bg-gray-100 p-4 shadow-sm dark:bg-gray-700 motion-safe:animate-[stats-in_.4s_ease-out_both]">
-                            <div class="mb-3 flex items-center gap-2">
-                                <div class="shrink-0 hidden sm:flex w-8 h-8 rounded-xl items-center justify-center bg-gradient-to-br from-gray-200 to-gray-100 dark:from-gray-500/20 dark:to-gray-500/10 text-gray-300 dark:text-gray-300">
-                                    <i class="fa-solid fa-clock" aria-hidden="true"></i>
-                                </div>
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-300">Przepracowano</span>
-                            </div>
-                            <div data-summary="workedHours" class="text-2xl font-semibold tracking-tight tabular-nums text-gray-900 dark:text-white sm:text-3xl"></div>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">Godziny pracy</p>
-                        </div>
-
-                        <div class="min-w-0 rounded-lg bg-gray-100 p-4 shadow-sm dark:bg-gray-700 motion-safe:animate-[stats-in_.4s_ease-out_.08s_both]">
-                            <div class="mb-3 flex items-center gap-2">
-                                <div class="shrink-0 hidden sm:flex w-8 h-8 rounded-xl items-center justify-center bg-gradient-to-br from-green-200 to-emerald-100 dark:from-green-500/20 dark:to-emerald-500/10 text-green-700 dark:text-green-300">
-                                    <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
-                                </div>
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-300">Nadgodziny</span>
-                            </div>
-                            <div data-summary="overtimeHours" class="text-2xl font-semibold tracking-tight tabular-nums text-green-700 dark:text-green-300 sm:text-3xl"></div>
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-300">Ponad normę</p>
-                        </div>
-                    </div>
-
-                    <div class="overflow-hidden rounded-lg bg-gray-100 shadow-sm dark:bg-gray-700">
-                        <button type="button"
-                                @click="detailsOpen = !detailsOpen"
-                                :aria-expanded="detailsOpen.toString()"
-                                class="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-200 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500 dark:hover:bg-gray-600/50">
-                            <span class="text-sm font-medium text-gray-700 dark:text-white">Pozostałe informacje</span>
-                            <span class="flex items-center gap-2">
-                                <span class="hidden text-xs text-gray-500 dark:text-gray-300 sm:inline">Grafik i rozliczenie</span>
-                                <i class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200 dark:text-gray-300"
-                                   :class="{ 'rotate-180': detailsOpen }"></i>
-                            </span>
-                        </button>
-
-                        <div x-cloak
-                             x-show="detailsOpen"
-                             x-transition:enter="transition ease-out duration-200"
-                             x-transition:enter-start="opacity-0 -translate-y-1"
-                             x-transition:enter-end="opacity-100 translate-y-0"
-                             class="border-t border-gray-100 px-4 dark:border-gray-600">
-
-                            <div class="flex items-center justify-between gap-3 py-3">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <i class="fa-regular fa-calendar shrink-0 text-gray-400 dark:text-gray-300"></i>
-                                    <span class="text-sm text-gray-600 dark:text-gray-200">Zaplanowane godziny</span>
-                                </div>
-                                <span data-summary="plannedHours" class="shrink-0 text-sm font-semibold tabular-nums text-gray-900 dark:text-white"></span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-3 border-t border-gray-100 py-3 dark:border-gray-600">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <i class="fa-regular fa-file-lines shrink-0 text-gray-400 dark:text-gray-300"></i>
-                                    <span class="text-sm text-gray-600 dark:text-gray-200">Godziny z e-wniosków</span>
-                                </div>
-                                <span data-summary="leaveHours" class="shrink-0 text-sm font-semibold tabular-nums text-gray-900 dark:text-white"></span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-3 border-t border-gray-100 py-3 dark:border-gray-600">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <i class="fa-regular fa-hourglass-half shrink-0 text-gray-400 dark:text-gray-300"></i>
-                                    <span class="text-sm text-gray-600 dark:text-gray-200">Brak do normy</span>
-                                </div>
-                                <span data-summary="hoursMissing" class="shrink-0 text-sm font-semibold tabular-nums text-amber-700 dark:text-amber-300"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
-
-                        Object.entries({
-                            workedHours: data.workedHours,
-                            overtimeHours: data.overtimeHours,
-                            plannedHours: data.plannedHours,
-                            leaveHours: data.leaveHours,
-                            hoursMissing: data.hoursMissing
-                        }).forEach(function ([key, value]) {
-                            $summary.find('[data-summary="' + key + '"]')
-                                .text(value ?? '—');
-                        });
-
-                        $content.empty().append($summary);
-
-                        // Inicjalizacja Alpine dla dynamicznie dodanego x-data.
-                        if (window.Alpine) {
-                            window.Alpine.initTree($summary[0]);
-                        }
-
-                        $skeleton.hide();
-                        $content.show();
+                        renderAttendanceSummary($wrapper, data);
                     },
 
                     error: function (xhr, status) {
@@ -512,7 +540,9 @@
                 }
 
                 updateHiddenInput();
+                @unless($rcpSnapshot)
                 loadAttendanceSummary(rangeStart, rangeEnd || rangeStart);
+                @endunless
             }
 
             function formatDate(date) {
@@ -604,7 +634,35 @@
                 refreshPayroll(Number(new URL(this.href).searchParams.get('page')) || 1);
             });
             @endif
-            @if($loader == 'work-session')
+            @if($rcpSnapshot)
+            function refreshWorkSessions() {
+                if (!rangeStart) return;
+                updateShowFilter();
+                window.dispatchEvent(new CustomEvent('rcp:list-filter', { detail: {
+                    start_date: formatDate(rangeStart), end_date: formatDate(rangeEnd || rangeStart),
+                    filter_user_id: Number($('#rcp-filter-user').val()) || 0, search: ($('#search').val() || '').trim(),
+                    has_task: $('#rcp-has_task').is(':checked'), has_note: $('#rcp-has_note').is(':checked'),
+                    classification_filter: true, classifications: $('input[name="rcp_classifications[]"]:checked').map(function () { return this.value; }).get(),
+                }}));
+            }
+            $('input[name="rcp_classifications[]"], #rcp-has_task, #rcp-has_note').on('change', refreshWorkSessions);
+            window.addEventListener('rcp:restore-filters', ({detail}) => {
+                const fromDate = value => new Date(value + 'T00:00:00');
+                const start = fromDate(detail.start_date), end = fromDate(detail.end_date);
+                end.setHours(23, 59, 59, 999);
+                const first = new Date(start.getFullYear(), 0, 1);
+                const last = new Date(start.getFullYear(), 11, 31);
+                allYear = +start === +first && end.toDateString() === last.toDateString();
+                setRange(start, end);
+                $('#search').val(detail.search);
+                $('#rcp-has_task').prop('checked', detail.has_task);
+                $('#rcp-has_note').prop('checked', detail.has_note);
+                $('input[name="rcp_classifications[]"]').each(function () {
+                    $(this).prop('checked', detail.classifications.includes(this.value));
+                });
+                updateShowFilter();
+            });
+            @elseif($loader == 'work-session')
             let workSessionRequest;
             let workSessionRevision = 0;
             function refreshWorkSessions() {
@@ -1381,7 +1439,8 @@ $('input[name="leave_statuses[]"]').on('change', ajaxFilter);
             @if($loader == 'event')
             refreshEvents(true);
             @endif
-            @if($loader == 'work-session' && session('rcp.filters.active', false))
+            @if($rcpSnapshot)
+            @elseif($loader == 'work-session' && session('rcp.filters.active', false))
             refreshWorkSessions();
             @elseif($loader == 'work-session')
             if (searchQuery) refreshWorkSessions();

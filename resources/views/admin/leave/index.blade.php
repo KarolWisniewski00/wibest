@@ -31,6 +31,7 @@
                     <span>📋</span> Moje E-Wnioski
                 </x-leave.header>
             @endif
+            <x-leave.saturday-holiday-card class="mx-4 mb-5" />
                 @php
                     $start = \Carbon\Carbon::parse($startDate);
                     $end = \Carbon\Carbon::parse($endDate);

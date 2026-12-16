@@ -1,4 +1,7 @@
 import './bootstrap';
+import { installRcpViews } from './rcp-views';
+if (window.jQuery) window.jQuery(installRcpViews);
+else document.addEventListener('DOMContentLoaded', installRcpViews, { once: true });
 import { leaveRangePicker, rcpDayPicker } from './leave-range-picker';
 window.wibestLeaveRange = leaveRangePicker;
 window.wibestRcpDay = rcpDayPicker;

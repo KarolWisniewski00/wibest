@@ -11,12 +11,10 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Vildanbina\LivewireWizard\Components\Step;
 use Carbon\CarbonPeriod;
 
-class LeaveDateStep extends Step
+class LeaveDateStep extends LeaveRequestDateStep
 {
-    protected string $view = 'livewire.steps.leave-date-step';
 
 
     public function mount()
@@ -28,7 +26,6 @@ class LeaveDateStep extends Step
     }
     public function save($state)
     {
-        $this->validate(...$this->validate());
         $leave = $this->model;
         $user = Auth::user(); // Pobieramy obiekt użytkownika
         $calendar = new CalendarView();
@@ -111,7 +108,7 @@ class LeaveDateStep extends Step
         $leave->days = $totalDays;
         $leave->working_days = $workingDays;
         $leave->non_working_days = $nonWorkingDays;
-        $leave->save();
+        $this->saveLeave($leave);
 
         $leaveMail = new LeaveMail($leave);
         try {
@@ -221,19 +218,15 @@ wibest.pl/login';
     }
     public function validate()
     {
-        // bazowe reguły
-        $rules = [
-            'state.start_time'     => ['required', 'date'],
-            'state.end_time'     => ['required', 'date', 'after_or_equal:state.start_time'],
-        ];
+        $rules = $this->dateRules();
 
         $start_time = $this->livewire->state['start_time'] ?? null;
         $end_time = $this->livewire->state['end_time'] ?? null;
         $user = Auth::user();
         // 1. Definiowanie dat
-        if ($start_time != null && $end_time != null) {
-            $startDate = Carbon::createFromFormat('Y-m-d', $start_time);
-            $endDate = Carbon::createFromFormat('Y-m-d', $end_time);
+        $startDate = \App\Services\SaturdayHolidayLeave::date($start_time);
+        $endDate = \App\Services\SaturdayHolidayLeave::date($end_time);
+        if ($user && $this->canCheckCollisions($startDate, $endDate)) {
 
             $workSessionRepository = new WorkSessionRepository();
 

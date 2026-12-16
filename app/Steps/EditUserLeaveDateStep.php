@@ -5,7 +5,6 @@ namespace App\Steps;
 use App\Livewire\CalendarView;
 use App\Mail\EditLeaveMail;
 use App\Mail\LeaveMail;
-use App\Models\Leave;
 use App\Models\SentMessage;
 use App\Models\User;
 use App\Models\WorkBlock;
@@ -15,11 +14,10 @@ use Carbon\CarbonPeriod;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Vildanbina\LivewireWizard\Components\Step;
 
-class EditUserLeaveDateStep extends Step
+class EditUserLeaveDateStep extends LeaveRequestDateStep
 {
-    protected string $view = 'livewire.steps.leave-date-step';
+    protected bool $onBehalf = true;
 
     public function mount()
     {
@@ -31,7 +29,6 @@ class EditUserLeaveDateStep extends Step
 
     public function save($state)
     {
-        $this->validate(...$this->validate());
         $user = User::where('id', $state['user_id'])->first();
         $calendar = new CalendarView();
 
@@ -112,7 +109,7 @@ class EditUserLeaveDateStep extends Step
             $status = 'zaakceptowane';
         }
 
-        $leave = Leave::findOrFail($state['leave_id']);
+        $leave = $this->model;
         $leave->start_date = $state['start_time'];
         $leave->end_date = $state['end_time'];
         $leave->user_id = $state['user_id'];
@@ -120,7 +117,7 @@ class EditUserLeaveDateStep extends Step
         $leave->status = $status;
         $leave->working_days = $workingDays;
         $leave->non_working_days = $nonWorkingDays;
-        $leave->save();
+        $this->saveLeave($leave);
 
         $leaveMail = new EditLeaveMail($leave);
         try {
@@ -160,19 +157,15 @@ class EditUserLeaveDateStep extends Step
     }
     public function validate()
     {
-        // bazowe reguły
-        $rules = [
-            'state.start_time'     => ['required', 'date'],
-            'state.end_time'     => ['required', 'date', 'after_or_equal:state.start_time'],
-        ];
+        $rules = $this->dateRules();
 
         $start_time = $this->livewire->state['start_time'] ?? null;
         $end_time = $this->livewire->state['end_time'] ?? null;
         $user = User::where('id', $this->livewire->state['user_id'])->first();
         // 1. Definiowanie dat
-        if ($start_time != null && $end_time != null) {
-            $startDate = Carbon::createFromFormat('Y-m-d', $start_time);
-            $endDate = Carbon::createFromFormat('Y-m-d', $end_time);
+        $startDate = \App\Services\SaturdayHolidayLeave::date($start_time);
+        $endDate = \App\Services\SaturdayHolidayLeave::date($end_time);
+        if ($user && $this->canCheckCollisions($startDate, $endDate)) {
 
             $workSessionRepository = new WorkSessionRepository();
 
@@ -200,7 +193,7 @@ class EditUserLeaveDateStep extends Step
                         };
                 } else if ($leave) {
                     $l = $workSessionRepository->getFirstLeave($user->id, $currentDate->format('d.m.y'));
-                    if ($l->id != $this->livewire->state['leave_id']) {
+                    if ($l->id != $this->model->id) {
                         $rules['state.start_time'][] =
                             function ($attribute, $value, $fail) {
                                 // tu wkładasz swoją logikę:

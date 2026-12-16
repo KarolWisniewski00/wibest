@@ -4,11 +4,13 @@ namespace App\Livewire;
 
 use App\Models\Event;
 use App\Models\WorkSession;
-use App\Repositories\UserRepository;
+use App\Services\Rcp\RcpReads;
+use App\Services\Rcp\RcpChanges;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use App\Steps\EditRcpStep;
 use App\Steps\EditUserRcpStep;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Vildanbina\LivewireWizard\WizardComponent;
 use Livewire\Attributes\On;
 
@@ -24,6 +26,7 @@ class EditRcpWizard extends WizardComponent
     public function mount($workSessionId = null)
     {
         $this->workSession = WorkSession::findOrFail($workSessionId);
+        Gate::authorize('update', $this->workSession);
 
         $eventStart = Event::where('id', $this->workSession->event_start_id)->first();
         $eventStop = Event::where('id', $this->workSession->event_stop_id)->first();
@@ -69,17 +72,29 @@ class EditRcpWizard extends WizardComponent
         }
     }
     // 👇 Zwróć już wczytany model
+    public function save(): void
+    {
+        app(RcpChanges::class)->batch(fn () => DB::transaction(function () {
+            $session = WorkSession::query()->lockForUpdate()->findOrFail($this->workSession->id);
+            Gate::authorize('update', $session);
+            parent::save();
+        }, 3));
+    }
+
+    public function mutateStateBeforeSave(array $state = []): array
+    {
+        $state['work_session_id'] = $this->workSession->id;
+
+        return $state;
+    }
+
     public function model(): WorkSession
     {
         return $this->workSession;
     }
     public function getUsers()
     {
-        $userRepository = new UserRepository();
-        if (Auth::user()->role == 'menedżer') {
-            return $userRepository->getByManager();
-        }
-        return $userRepository->getByAdmin();
+        return app(RcpReads::class)->wizardUsers();
     }
     public function getUsersChecked()
     {

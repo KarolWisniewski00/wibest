@@ -14,17 +14,17 @@
         'overtime' => $night ? 'bg-indigo-400 text-indigo-950' : 'bg-indigo-300 text-indigo-950',
         default => 'bg-yellow-300 text-gray-900',
     };
-    $missingTask = $valid && !$inProgress && $user?->overtime_task && !$work_session->task_id && $work_session->getAlertTask();
+    $missingTask = $valid && !$inProgress && $user?->overtime_task && !$work_session->task_id && $work_session->getAlertTask($companyScope ?? null);
     $difference = $details['daySeconds'] - $details['planned'];
     $url = route('rcp.work-session.show', $work_session);
 @endphp
-<x-RCP.mobile-card :url="$url">
+<x-RCP.mobile-card :url="$url" :record="$work_session->id">
     <div class="flex w-full items-start justify-between gap-3">
         <div class="flex min-w-0 flex-1 flex-col items-start gap-2 [&>*]:m-0">
             <x-RCP.work-session-status :work_session="$work_session" class="text-xs !font-medium" />
             <x-status-cello class="text-xs !font-medium break-words">{{ $start?->copy()->locale('pl')->translatedFormat('d.m, l') ?? 'Brak START' }}@if($night) – {{ $stop->copy()->locale('pl')->translatedFormat('d.m, l') }}@endif</x-status-cello>
         </div>
-        <a href="{{ $url }}" aria-label="Przejdź do sesji" class="record-open-icon"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i></a>
+        <a data-rcp-open href="{{ $url }}" aria-label="Przejdź do sesji" class="record-open-icon"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i></a>
     </div>
     <div class="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
         <div class="flex flex-col items-center gap-1">

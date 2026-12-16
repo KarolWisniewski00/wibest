@@ -12,7 +12,7 @@
                 <livewire:time-and-type-picker />
             </li>
             <li>
-                <livewire:users-picker />
+                <livewire:users-picker :rcp-scope="true" />
             </li>
         </x-sidebar-left>
         <!--SIDE BAR-->

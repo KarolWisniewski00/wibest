@@ -4,8 +4,8 @@
         'wolne za pracę w święto' => '🕊️',
         'zwolnienie lekarskie' => '🤒',
         'urlop wypoczynkowy' => '🏖️',
-        'wolne za nadgodziny' => '⏰',
         'wolne za święto w sobotę' => '🗓️',
+        'wolne za nadgodziny' => '⏰',
         'urlop bezpłatny' => '💸',
         'wolne z tytułu 5-dniowego tygodnia pracy' => '📆',
         'urlop okolicznościowy' => '📌',
@@ -55,6 +55,25 @@
     // 3. Obliczenia dla Alpine.js
     $itemCount = count($icons);
     $maxLimit = 9;
+    $selectedUserId = $this->getState()['user_id'] ?? null;
+    $loggedInUser = ($selectedUserId ? \App\Models\User::find($selectedUserId) : null) ?? auth()->user();
+
+    $dateStep = $container->dateStep();
+    $holiday = $dateStep->holiday();
+    $holidayStatus = $dateStep->saturdayHolidayStatus();
+    $holidayOpen = \App\Services\SaturdayHolidayLeave::isOpen($holiday);
+    $holidayDisabled = !$holidayOpen || $holidayStatus !== null;
+    $holidayOpensOn = $holiday->copy()->startOfMonth();
+    $holidayUpcoming = today()->lt($holidayOpensOn);
+    $holidayGreen = $holidayOpen && ($holidayStatus === null || in_array($holidayStatus, ['zaakceptowane', 'zrealizowane'], true));
+    $holidayLabel = match (true) {
+        $holidayUpcoming => 'Dostępny od',
+        !$holidayOpen => 'Okres zakończony',
+        $holidayStatus === 'zaakceptowane' => 'Zaakceptowany',
+        $holidayStatus === 'zrealizowane' => 'Zrealizowany',
+        $holidayDisabled => 'Oczekujący',
+        default => 'Dostępny do odbioru',
+    };
 @endphp
 
 <div>
@@ -119,13 +138,6 @@
                     @foreach($icons as $type => $icon)
                         @php
                             $shortcut = $shortcuts[$type];
-                            try {
-                                $state = $this->getState();
-                                $loggedInUser = \App\Models\User::where('id', $state['user_id'])->first();
-                            } catch (\Exception $e) {
-                                // Obsługa wyjątku, np. logowanie błędu
-                                $loggedInUser = auth()->user();
-                            }
                         @endphp
 
 
@@ -160,6 +172,30 @@
                                             w {{ now()->year }} pozostało: {{ $this->getLeaveFree() }} dni
                                         </span>
                                     @endif
+                                </label>
+                            </li>
+                        @elseif($shortcut === 'WSS')
+                            <li x-show="matches(@js($type), @js($shortcut)) &&
+                                    (search.trim().length > 0 || showAll || {{ $loop->index }} < limit)">
+                                <input name="type" wire:change="getLeaveChecked" wire:model="state.type" type="radio"
+                                    id="{{ Str::slug($type) }}" value="{{ $type }}" class="sr-only peer" @disabled($holidayDisabled)>
+                                <label for="{{ Str::slug($type) }}" @class([
+                                    'flex h-full w-full flex-wrap items-center justify-between gap-3 rounded-lg border-2 p-4 text-gray-700 dark:text-gray-200',
+                                    'cursor-not-allowed border-gray-200/50 bg-white/50 dark:border-gray-700/50 dark:bg-gray-800/50' => $holidayDisabled,
+                                    'cursor-pointer border-gray-200 bg-white transition-colors hover:bg-gray-50 peer-checked:border-green-400 peer-focus-visible:ring-2 peer-focus-visible:ring-green-400 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 dark:peer-checked:border-green-300' => !$holidayDisabled,
+                                ])>
+                                    <div @class(['opacity-50' => $holidayDisabled])>
+                                        <x-leave-name :icon="$icon" :type="$type" :shortcut="$shortcut" />
+                                    </div>
+                                    <span class="text-xs font-semibold {{ $holidayGreen ? 'text-green-300' : 'text-yellow-300' }} uppercase tracking-widest transition ease-in-out duration-150 whitespace-normal mt-1">
+                                        @if($holidayDisabled)
+                                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                        @endif
+                                        {{ $holidayLabel }}
+                                        @if($holidayUpcoming)
+                                            <time datetime="{{ $holidayOpensOn->toDateString() }}" class="whitespace-nowrap tabular-nums">{{ $holidayOpensOn->format('d.m.Y') }}</time>
+                                        @endif
+                                    </span>
                                 </label>
                             </li>
                         @elseif($loggedInUser->gender == 'female' && $shortcut == 'UM')

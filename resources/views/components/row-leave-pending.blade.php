@@ -43,6 +43,7 @@
             <x-paragraf-display class="text-xs whitespace-nowrap font-semibold w-fit text-start relative">
                 {{ $leave->type }}
             </x-paragraf-display>
+            <x-leave.system-note :leave="$leave" compact class="max-w-[19rem]" />
         </div>
     </td>
     <td class="px-2 py-2 font-semibold text-lg  text-gray-700 dark:text-gray-50">

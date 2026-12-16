@@ -42,6 +42,20 @@ test('editing starts from existing dates and blocked interior days remain highli
     state.destroy();
 });
 
+test('a Saturday holiday request selects and replaces a complete single day', () => {
+    const updates = [];
+    const state = leaveRangePicker(null, null, { $set: (...args) => updates.push(args) }, 'wolne za święto w sobotę', () => {}, true);
+    state.pick('2026-12-28');
+    assert.equal(state.start, '2026-12-28');
+    assert.equal(state.end, '2026-12-28');
+    state.pick('2026-12-30');
+    assert.deepEqual(updates.slice(-2), [
+        ['state.start_time', '2026-12-30', false],
+        ['state.end_time', '2026-12-30', false],
+    ]);
+    state.destroy();
+});
+
 test('RCP synchronizes its range without emitting an e-request preview event', async () => {
     const events = [];
     const state = leaveRangePicker(null, null, { $set() {} }, null, (name, detail) => events.push({ name, detail }));
